@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de construcción</title>
+<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), plomería (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas ordenada por categoría está a un lado y la respuesta con su explicación y sección del código al otro. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#121212);--pan:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1efe9);--mut:light-dark(#5d5a54,#a9a59c);
+--line:light-dark(#dcd7cc,#333);--y:#ffc20e;--blk:#141414;--bp:light-dark(#0b4f8a,#5aa7ec);
+--ok:light-dark(#0f7a3d,#3fcf7d);--okb:light-dark(#e2f5e9,#123222);--bad:light-dark(#b3261e,#ff7b72);--badb:light-dark(#fbe6e4,#3a1715);
+--cIRC:#e07b00;--cIRP:#0b7fc7;--cIRE:#d4a000;--cIRM:#7a4fc9;--cOSHA:#d0342c;--cNEG:#0d7680}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--y);color:var(--blk);padding:14px max(16px,3vw) 0;border-bottom:6px solid var(--blk);
+background-image:repeating-linear-gradient(135deg,var(--blk) 0 14px,var(--y) 14px 28px);background-size:100% 10px;background-repeat:no-repeat;background-position:bottom}
+.top{display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;justify-content:space-between;padding-bottom:12px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800;font-stretch:118%}
+.sub{margin:2px 0 0;font-size:14px}
+.score{display:flex;gap:16px;font-size:14px;font-weight:600}
+.score b{display:block;font-size:26px;font-weight:800;font-stretch:115%;line-height:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+.tab{min-height:44px;padding:0 14px;border:2px solid var(--blk);background:#fff8;color:var(--blk);border-radius:6px;font-weight:700;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--blk);color:var(--y)}
+.tab small{font-weight:500;opacity:.75;margin-left:4px;font-size:13px}
+#q{min-height:44px;padding:0 12px;border:2px solid var(--blk);border-radius:6px;background:#fff;color:#141414;flex:1 1 180px;max-width:320px}
+.mode{display:flex;border:2px solid var(--blk);border-radius:6px;overflow:hidden}
+.mode button{min-height:40px;padding:0 12px;border:0;background:#fff8;color:var(--blk);font-weight:700;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--blk);color:var(--y)}
+.act{min-height:44px;padding:0 12px;border:2px solid var(--blk);border-radius:6px;background:transparent;color:var(--blk);font-weight:700;cursor:pointer}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:0}
+#list{overflow:auto;border-right:2px solid var(--line);background:var(--pan)}
+.cat{position:sticky;top:0;z-index:1;background:var(--blk);color:#fff;padding:10px 16px;font-weight:800;font-stretch:112%;display:flex;justify-content:space-between;gap:8px;border-left:8px solid var(--c)}
+.cat span{font-weight:500;font-size:13px;color:#cfcac0}
+.it{display:grid;grid-template-columns:2.6em 1fr auto;gap:8px;width:100%;text-align:left;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer;align-items:start;font-size:15px;line-height:1.4}
+.it:hover{background:light-dark(#fbf6e6,#24221c)}
+.it[aria-current=true]{background:light-dark(#fff1c2,#3a3214);box-shadow:inset 4px 0 0 var(--y)}
+.it .n{font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.it .st{width:12px;height:12px;border-radius:50%;margin-top:5px;border:2px solid var(--line)}
+.st.ok{background:var(--ok);border-color:var(--ok)}.st.bad{background:var(--bad);border-color:var(--bad)}
+#ans{overflow:auto;padding:clamp(18px,3vw,40px);display:flex;flex-direction:column;gap:18px}
+.chip{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--mut)}
+.chip i{width:14px;height:14px;border-radius:3px;background:var(--c)}
+#qt{margin:0;font-size:clamp(21px,2.4vw,28px);line-height:1.25;font-weight:700}
+#opts{display:grid;gap:10px}
+.op{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;text-align:left;min-height:56px;padding:10px 14px;border:2px solid var(--line);border-radius:8px;background:var(--pan);cursor:pointer;font-size:17px}
+.op:hover:not(:disabled){border-color:var(--ink)}
+.op:disabled{cursor:default}
+.op b{display:grid;place-items:center;width:36px;height:36px;border-radius:6px;background:var(--bg);font-weight:800}
+.op.ok{border-color:var(--ok);background:var(--okb)}.op.ok b{background:var(--ok);color:#fff}
+.op.bad{border-color:var(--bad);background:var(--badb)}.op.bad b{background:var(--bad);color:#fff}
+#ex{border-left:6px solid var(--bp);background:var(--pan);padding:14px 18px;border-radius:0 8px 8px 0}
+#ex h3{margin:0 0 4px;font-size:15px;color:var(--bp)}
+#ex p{margin:0;max-width:70ch}
+#ex .ref{margin-top:8px;font-size:14px;font-weight:700}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.nav button{min-height:48px;padding:0 20px;border-radius:8px;border:2px solid var(--ink);background:transparent;font-weight:800;cursor:pointer}
+.nav .go{background:var(--blk);color:var(--y);border-color:var(--blk)}
+:root[data-theme=dark] .nav .go{background:var(--y);color:var(--blk);border-color:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nav .go{background:var(--y);color:var(--blk);border-color:var(--y)}}
+.hint{font-size:13px;color:var(--mut)}
+.empty{padding:24px 16px;color:var(--mut)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bp);outline-offset:2px}
+footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px solid var(--line);background:var(--pan)}
+@media(max-width:820px){
+ html,body{height:auto}
+ main{grid-template-columns:1fr}
+ #list{max-height:42vh;border-right:0;border-bottom:2px solid var(--line)}
+ #ans{overflow:visible}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div>
+   <h1>Simulador de construcción</h1>
+   <p class="sub">Código residencial IRC 2021, seguridad OSHA y negocio, en orden por categoría</p>
+  </div>
+  <div class="score" aria-live="polite">
+   <div><b id="sOk">0</b>correctas</div>
+   <div><b id="sBad">0</b>incorrectas</div>
+   <div><b id="sPct">–</b>acierto</div>
+  </div>
+ </div>
+ <div class="bar">
+  <div class="tabs" id="tabs" role="group" aria-label="Categoría"></div>
+  <input id="q" type="search" placeholder="Buscar pregunta…" aria-label="Buscar pregunta">
+  <div class="mode" role="group" aria-label="Modo">
+   <button id="mStudy" aria-pressed="false">Estudio</button>
+   <button id="mPrac" aria-pressed="true">Práctica</button>
+  </div>
+  <button class="act" id="mix">Mezclar</button>
+  <button class="act" id="reset">Reiniciar</button>
+ </div>
+</header>
+<main>
+ <nav id="list" aria-label="Preguntas"></nav>
+ <section id="ans" aria-live="polite">
+  <div class="chip" id="chip"><i></i><span></span></div>
+  <h2 id="qt"></h2>
+  <div id="opts"></div>
+  <div id="ex" hidden><h3>Explicación</h3><p id="exT"></p><div class="ref" id="exR"></div></div>
+  <div class="nav">
+   <button id="prev">← Anterior</button>
+   <button id="next" class="go">Siguiente →</button>
+   <span class="hint">Teclas: 1–4 o A–D para responder, flechas para moverse</span>
+  </div>
+ </section>
+</main>
+<footer>Preguntas de estudio escritas a partir del International Residential Code 2021 (y NEC para electricidad), las normas OSHA 29 CFR 1926/1904 y reglas federales de negocio. Tu estado puede haber adoptado otra edición o enmiendas: confirma siempre con el código vigente local.</footer>
+<script>
+{
+const CATS=[
+ {id:"IRC",name:"IRC · Edificación",c:"var(--cIRC)"},
+ {id:"IRP",name:"IRP · Plomería",c:"var(--cIRP)"},
+ {id:"IRE",name:"IRE · Electricidad",c:"var(--cIRE)"},
+ {id:"IRM",name:"IRM · Mecánica y gas",c:"var(--cIRM)"},
+ {id:"OSHA",name:"OSHA · Seguridad en obra",c:"var(--cOSHA)"},
+ {id:"NEG",name:"NEG · Negocio y leyes",c:"var(--cNEG)"}
+];
+// [pregunta, [opciones], índice correcto, sección, explicación]
+const BANK={
+IRC:[
+["¿Cuál es la altura máxima de una contrahuella (riser) en una escalera residencial?",["7 pulg","7¾ pulg","8¼ pulg","8 pulg"],1,"R311.7.5.1","La contrahuella no puede exceder 7¾ pulg, medida verticalmente entre los bordes de las huellas."],
+["¿Cuál es la profundidad mínima de una huella (tread) de escalera?",["9 pulg","10 pulg","11 pulg","12 pulg"],1,"R311.7.5.2","La huella mínima es de 10 pulg, medida horizontalmente entre los bordes (nosings)."],
+["Diferencia máxima permitida entre la contrahuella más alta y la más baja de un mismo tramo:",["⅛ pulg","¼ pulg","⅜ pulg","½ pulg"],2,"R311.7.5.1","Entre la mayor y la menor contrahuella de un tramo no puede haber más de ⅜ pulg."],
+["Ancho libre mínimo de una escalera residencial:",["30 pulg","32 pulg","36 pulg","44 pulg"],2,"R311.7.1","Las escaleras deben tener al menos 36 pulg de ancho libre sobre el pasamanos permitido."],
+["Altura libre (headroom) mínima en una escalera:",["6 pies 6 pulg","6 pies 8 pulg","7 pies","6 pies 4 pulg"],1,"R311.7.2","El espacio libre vertical mínimo es de 6 pies 8 pulg, medido desde la línea de los bordes de las huellas."],
+["Altura del pasamanos medida desde el borde de la huella:",["30 a 34 pulg","32 a 36 pulg","34 a 38 pulg","36 a 42 pulg"],2,"R311.7.8.1","El pasamanos va entre 34 y 38 pulg sobre la línea de los bordes de las huellas."],
+["Se requiere pasamanos en escaleras con:",["2 o más contrahuellas","3 o más contrahuellas","4 o más contrahuellas","Cualquier escalera"],2,"R311.7.8","Un tramo con cuatro o más contrahuellas debe tener pasamanos al menos en un lado."],
+["Altura vertical máxima de un tramo de escalera sin descanso:",["12 pies","147 pulg","151 pulg","10 pies"],2,"R311.7.3","Un tramo no puede subir más de 151 pulg (12 pies 7 pulg) entre pisos o descansos."],
+["Se requiere baranda (guard) cuando la superficie de paso está a más de ___ sobre el piso o terreno inferior:",["24 pulg","30 pulg","36 pulg","42 pulg"],1,"R312.1.1","Pisos, terrazas y escaleras abiertas a más de 30 pulg sobre el nivel inferior necesitan baranda."],
+["Altura mínima de una baranda (guard) en una terraza residencial:",["30 pulg","34 pulg","36 pulg","42 pulg"],2,"R312.1.2","La altura mínima es de 36 pulg medida desde la superficie de paso."],
+["Las aberturas de una baranda no deben dejar pasar una esfera de:",["3 pulg","4 pulg","4⅜ pulg","6 pulg"],1,"R312.1.3","No debe pasar una esfera de 4 pulg (en el triángulo bajo la escalera se permite 6 pulg y en los lados de escaleras 4⅜ pulg)."],
+["Área libre mínima de una abertura de escape de emergencia (ventana de dormitorio) que no está a nivel del suelo:",["5.0 pies²","5.7 pies²","6.0 pies²","4.4 pies²"],1,"R310.2.1","Se requieren 5.7 pies² de abertura libre; en ventanas a nivel del suelo (grade floor) se permiten 5.0 pies²."],
+["Altura máxima del alféizar de una ventana de escape de emergencia sobre el piso:",["36 pulg","40 pulg","44 pulg","48 pulg"],2,"R310.2.2","El fondo de la abertura libre no puede estar a más de 44 pulg sobre el piso."],
+["Dimensiones mínimas de la abertura libre de una ventana de escape:",["20 pulg alto × 24 pulg ancho","24 pulg alto × 20 pulg ancho","22 pulg alto × 30 pulg ancho","18 pulg alto × 24 pulg ancho"],1,"R310.2.1","La abertura debe medir al menos 24 pulg de alto y 20 pulg de ancho, además de cumplir el área mínima."],
+["Pozo de ventana (window well): área horizontal mínima y proyección:",["6 pies² y 30 pulg","9 pies² y 36 pulg","12 pies² y 36 pulg","9 pies² y 30 pulg"],1,"R310.4.1","El pozo necesita al menos 9 pies² de área y 36 pulg de proyección y ancho. Si tiene más de 44 pulg de profundidad requiere escalera fija."],
+["Altura mínima del techo en habitaciones habitables:",["7 pies","7 pies 6 pulg","8 pies","6 pies 8 pulg"],0,"R305.1","Los espacios habitables, pasillos y baños requieren al menos 7 pies de altura de techo."],
+["Área mínima de una habitación habitable (excepto cocina):",["50 pies²","70 pies²","90 pies²","120 pies²"],1,"R304.1 / R304.2","Debe tener al menos 70 pies² y ninguna dimensión horizontal menor de 7 pies."],
+["Puerta de salida (egress) requerida: tamaño libre mínimo:",["30 × 78 pulg","32 × 78 pulg","36 × 80 pulg","32 × 80 pulg"],1,"R311.2","Al menos una puerta de salida con 32 pulg de ancho libre y 78 pulg de alto libre."],
+["Separación entre garaje y vivienda (sin habitación encima): el lado del garaje debe tener al menos:",["⅜ pulg gypsum","½ pulg gypsum","⅝ pulg gypsum Tipo X","Ninguna protección"],1,"R302.6","Se requiere gypsum de ½ pulg en el lado del garaje. Con habitación encima, el techo del garaje lleva ⅝ pulg Tipo X."],
+["Puerta entre el garaje y la vivienda: requisito mínimo:",["Puerta hueca de 1⅜ pulg","Madera sólida o acero de 1⅜ pulg, o puerta de 20 minutos","Puerta de 60 minutos","Cualquier puerta exterior"],1,"R302.5.1","Madera sólida o núcleo de acero sólido/panal de 1⅜ pulg, o una puerta con clasificación de 20 minutos."],
+["Las alarmas de humo deben instalarse:",["Solo en el pasillo","En cada dormitorio, fuera de cada área de dormir y en cada piso","Solo en la cocina y la sala","Solo en el sótano"],1,"R314.3","Una en cada dormitorio, otra fuera de cada área de dormir junto a los dormitorios y una en cada nivel, incluido el sótano."],
+["Las alarmas de monóxido de carbono son requeridas cuando la vivienda:",["Tiene más de dos pisos","Tiene aparatos de combustión o garaje adjunto","Tiene calefacción eléctrica","Siempre, en cada habitación"],1,"R315.2","Se requieren donde haya aparatos que queman combustible o un garaje adjunto con abertura a la vivienda."],
+["Pernos de anclaje de la solera (sill plate): diámetro, empotramiento y separación máxima:",["⅜ pulg, 5 pulg, 8 pies","½ pulg, 7 pulg, 6 pies","⅝ pulg, 10 pulg, 4 pies","½ pulg, 4 pulg, 6 pies"],1,"R403.1.6","Pernos de ½ pulg empotrados 7 pulg, a no más de 6 pies entre sí y a no más de 12 pulg de cada extremo de la solera, mínimo dos por pieza."],
+["Profundidad mínima de la base de una cimentación bajo terreno no alterado:",["6 pulg","12 pulg","18 pulg","24 pulg"],1,"R403.1.4","Al menos 12 pulg bajo terreno natural no alterado y, además, por debajo de la línea de congelamiento."],
+["Pendiente del terreno alrededor de la cimentación:",["3 pulg en los primeros 5 pies","6 pulg en los primeros 10 pies","2 pulg en los primeros 10 pies","12 pulg en los primeros 10 pies"],1,"R401.3","El terreno debe caer al menos 6 pulg en los primeros 10 pies alejándose de la cimentación."],
+["La solera de madera apoyada sobre concreto en contacto con el terreno debe ser:",["Madera de pino estándar","Madera tratada a presión o naturalmente durable","Cualquier madera pintada","Madera laminada (LVL)"],1,"R317.1","Las soleras sobre concreto o mampostería en contacto con el suelo deben ser tratadas o de especie resistente a la descomposición."],
+["Vigas de piso (joists) sin tratar deben estar a por lo menos ___ del terreno expuesto en un crawl space:",["6 pulg","12 pulg","18 pulg","24 pulg"],2,"R317.1","Joists a menos de 18 pulg (o vigas maestras a menos de 12 pulg) del terreno deben ser de madera tratada."],
+["Ventilación de un crawl space ventilado: área neta mínima:",["1 pie² por cada 150 pies²","1 pie² por cada 300 pies²","1 pie² por cada 500 pies²","1 pie² por cada 100 pies²"],0,"R408.1","1 pie² de ventilación por cada 150 pies² del área del crawl space (1/1,500 con barrera de vapor)."],
+["Abertura mínima de acceso a un crawl space a través del piso:",["18 × 24 pulg","22 × 30 pulg","16 × 24 pulg","30 × 30 pulg"],0,"R408.4","El acceso por el piso mide al menos 18 × 24 pulg; por la pared perimetral, 16 × 24 pulg."],
+["Abertura mínima de acceso al ático:",["18 × 24 pulg","20 × 30 pulg","22 × 30 pulg","24 × 36 pulg"],2,"R807.1","22 × 30 pulg, con al menos 30 pulg de altura libre sobre la abertura."],
+["Ventilación de ático: relación mínima de área neta de ventilación:",["1/100","1/150","1/200","1/500"],1,"R806.2","1/150 del área ventilada; se permite 1/300 si se cumplen las condiciones de la excepción."],
+["Agujeros taladrados en vigas de piso de madera aserrada (joists):",["Máximo ½ del peralte","Máximo ⅓ del peralte y a no menos de 2 pulg de los bordes","Máximo ¼ del peralte en cualquier punto","No se permiten"],1,"R502.8.1","El diámetro no puede exceder ⅓ del peralte y el agujero debe quedar a no menos de 2 pulg del borde superior o inferior."],
+["Muescas (notches) en vigas de piso de madera aserrada:",["Hasta ⅓ del peralte en cualquier lugar","Hasta ⅙ del peralte, no en el tercio central del claro","Hasta ½ del peralte en los extremos","Hasta ¼ en el centro"],1,"R502.8.1","Las muescas no pueden exceder ⅙ del peralte ni ubicarse en el tercio central del claro."],
+["En un montante (stud) de pared de carga, el agujero taladrado máximo es:",["25% del ancho","40% del ancho","60% del ancho","Sin límite"],1,"R602.6","En paredes de carga: agujeros hasta 40% (60% si el stud se dobla) y muescas hasta 25%. En no portantes: agujeros 60% y muescas 40%."],
+["Apoyo mínimo de las vigas de piso (joists):",["1 pulg sobre madera, 2 pulg sobre concreto","1½ pulg sobre madera o metal, 3 pulg sobre concreto o mampostería","3 pulg sobre cualquier material","2 pulg sobre madera, 4 pulg sobre concreto"],1,"R502.6","Joists: al menos 1½ pulg sobre madera o metal y 3 pulg sobre mampostería o concreto."],
+["Pendiente mínima de techo para tejas asfálticas (shingles):",["1:12","2:12","3:12","4:12"],1,"R905.2.2","Mínimo 2:12. Entre 2:12 y 4:12 se requiere doble capa de underlayment."],
+["Se prohíbe una nueva capa de techo (re-roof) sobre la existente cuando ya hay:",["Una capa","Dos o más capas","Tres o más capas","Nunca se prohíbe"],1,"R908.3.1.1","Si ya existen dos o más capas, hay que retirar el techo existente hasta la cubierta."],
+["Vidrio de seguridad es requerido en ventanas cuyo borde está a menos de ___ horizontalmente de una puerta:",["12 pulg","18 pulg","24 pulg","36 pulg"],2,"R308.4.2","Vidrio dentro de un arco de 24 pulg del borde de la puerta y a menos de 60 pulg del piso es ubicación peligrosa."],
+["Resistencia mínima del concreto para cimentaciones en región de clima moderado o despreciable:",["2,000 psi","2,500 psi","3,000 psi","3,500 psi"],1,"R402.2 / Tabla R402.2","Para cimentaciones y muros no expuestos al clima se requieren al menos 2,500 psi a 28 días."]
+],
+IRP:[
+["Profundidad del sello de agua (trap seal) de un sifón:",["1 a 3 pulg","2 a 4 pulg","3 a 5 pulg","Mínimo 6 pulg"],1,"P3201.2","Cada sifón debe tener un sello de agua de no menos de 2 pulg ni más de 4 pulg."],
+["Pendiente mínima de un drenaje horizontal de 2½ pulg o menor:",["⅛ pulg por pie","¼ pulg por pie","½ pulg por pie","1/16 pulg por pie"],1,"Tabla P3005.3","Hasta 2½ pulg: ¼ pulg/pie. De 3 a 6 pulg: ⅛ pulg/pie. 8 pulg o más: 1/16 pulg/pie."],
+["Pendiente mínima de un drenaje horizontal de 3 a 6 pulg:",["1/16 pulg por pie","⅛ pulg por pie","¼ pulg por pie","⅜ pulg por pie"],1,"Tabla P3005.3","Para tuberías de 3 a 6 pulg la pendiente mínima es ⅛ pulg por pie."],
+["Tamaño mínimo del sifón de una ducha:",["1¼ pulg","1½ pulg","2 pulg","3 pulg"],2,"Tabla P3201.7","Ducha: 2 pulg. Bañera: 1½ pulg. Lavamanos: 1¼ pulg. Fregadero de cocina: 1½ pulg. Lavadora: 2 pulg."],
+["Tamaño mínimo del sifón de un lavamanos (lavatory):",["1¼ pulg","1½ pulg","2 pulg","1 pulg"],0,"Tabla P3201.7","El lavamanos requiere un sifón de 1¼ pulg como mínimo."],
+["Tamaño mínimo de sifón para la salida (standpipe) de una lavadora de ropa:",["1½ pulg","2 pulg","3 pulg","1¼ pulg"],1,"Tabla P3201.7","El sifón de la lavadora es de 2 pulg."],
+["Distancia mínima desde el centro de un inodoro hasta una pared lateral u obstrucción:",["12 pulg","15 pulg","18 pulg","21 pulg"],1,"P2705.1 / R307.1","15 pulg del centro a una pared lateral y 30 pulg entre centros de inodoros adyacentes."],
+["Espacio libre mínimo frente a un inodoro:",["18 pulg","21 pulg","24 pulg","30 pulg"],1,"R307.1","Se requieren 21 pulg libres frente al inodoro, lavamanos o bidé."],
+["Tamaño mínimo del piso interior de una ducha:",["700 pulg² y un círculo de 26 pulg","900 pulg² y un círculo de 30 pulg","1,024 pulg² y un círculo de 32 pulg","900 pulg² y un círculo de 24 pulg"],1,"P2708.1","Al menos 900 pulg² de área interior, capaz de contener un círculo de 30 pulg de diámetro."],
+["Temperatura máxima de salida de una válvula de ducha o tina-ducha:",["110 °F","120 °F","130 °F","140 °F"],1,"P2708.4 / P2713.3","Las válvulas de control de presión o termostáticas deben limitar la salida a 120 °F."],
+["Presión estática máxima del agua antes de requerir una válvula reductora de presión (PRV):",["60 psi","70 psi","80 psi","100 psi"],2,"P2903.3.1","Si la presión estática supera 80 psi se debe instalar una válvula reductora de presión."],
+["Presión mínima del agua disponible en los aparatos:",["20 psi","30 psi","40 psi","50 psi"],2,"P2903.3","La presión estática en la entrada de la vivienda no debe ser menor de 40 psi."],
+["Tamaño mínimo de la tubería de servicio de agua (water service):",["½ pulg","¾ pulg","1 pulg","1¼ pulg"],1,"P2903.7","La tubería de servicio de agua debe ser de al menos ¾ pulg de diámetro."],
+["Caudal máximo de una regadera (showerhead) a 80 psi:",["1.5 gpm","2.0 gpm","2.5 gpm","3.0 gpm"],2,"Tabla P2903.2","Regadera: 2.5 gpm. Lavamanos privado: 2.2 gpm. Inodoro: 1.6 galones por descarga."],
+["La descarga de la válvula de alivio T&P de un calentador de agua debe terminar:",["A cualquier altura sobre el piso","A no más de 6 pulg sobre el piso o el receptor","A 12 pulg sobre el piso","Conectada directamente al drenaje sin espacio"],1,"P2804.6.1","Termina a no más de 6 pulg sobre el piso o receptor, sin reducir su tamaño, sin roscas en el extremo y sin válvulas."],
+["La válvula de alivio T&P se ajusta para abrir a no más de:",["100 psi y 180 °F","125 psi y 200 °F","150 psi y 210 °F","175 psi y 220 °F"],2,"P2804.4 / P2804.5","Alivio de presión a 150 psi como máximo y de temperatura a 210 °F como máximo."],
+["Bandeja (pan) bajo un calentador de agua: profundidad y drenaje mínimos:",["1 pulg y ½ pulg","1½ pulg y ¾ pulg","2 pulg y 1 pulg","3 pulg y ¾ pulg"],1,"P2801.6.1","Bandeja de al menos 1½ pulg de profundidad con drenaje de ¾ pulg."],
+["Un calentador de agua con fuente de ignición instalado en un garaje debe elevarse:",["6 pulg","12 pulg","18 pulg","24 pulg"],2,"P2801.7 / G2408.2","Las fuentes de ignición deben quedar a no menos de 18 pulg sobre el piso del garaje."],
+["Espacio libre frente a un registro de limpieza (cleanout) de 3 pulg o mayor:",["12 pulg","18 pulg","24 pulg","30 pulg"],1,"P3005.2.9","18 pulg para registros de 3 pulg o más; 12 pulg para los menores."],
+["Separación máxima entre registros de limpieza en un drenaje horizontal:",["50 pies","75 pies","100 pies","150 pies"],2,"P3005.2.2","Los registros en drenajes horizontales no deben estar a más de 100 pies uno de otro."],
+["Prueba del sistema de drenaje y ventilación con agua:",["5 pies de columna por 10 min","10 pies de columna por 15 min","15 pies de columna por 30 min","25 pies de columna por 15 min"],1,"P2503.5.1","Se llena con agua hasta 10 pies de columna (head) sobre la sección probada y debe mantenerse 15 minutos sin fugas."],
+["Altura mínima de un tubo de ventilación (vent) sobre el techo:",["3 pulg","6 pulg","12 pulg","24 pulg"],1,"P3103.1","Debe sobresalir al menos 6 pulg sobre el techo (más donde el techo se usa o hay nieve)."],
+["Un terminal de ventilación cerca de una ventana que abre debe estar a:",["2 pies horizontal","4 pies horizontal o 2 pies por encima","10 pies horizontal","3 pies por encima"],1,"P3103.5","A no menos de 4 pies horizontalmente de puertas, ventanas o tomas de aire, a menos que esté al menos 2 pies por encima."],
+["Distancia máxima del brazo de sifón (trap arm) de 1½ pulg hasta su ventilación:",["5 pies","6 pies","8 pies","12 pies"],1,"Tabla P3105.1","1¼ pulg: 5 pies; 1½ pulg: 6 pies; 2 pulg: 8 pies; 3 pulg: 12 pies; 4 pulg: 16 pies."],
+["Tubería que pasa a menos de 1¼ pulg del borde de un montante de madera necesita:",["Cinta de aislamiento","Placa de acero de al menos 1/16 pulg","Funda de PVC","Nada"],1,"P2603.2.1","Placa de acero de 1/16 pulg de espesor que se extienda 2 pulg por encima y por debajo de la zona."],
+["La conexión del lavaplatos (dishwasher) al drenaje requiere:",["Un sifón doble","Un brazo elevado (high loop) o un air gap","Una válvula check","Conexión directa sin protección"],1,"P2717.1","El drenaje del lavaplatos sube lo más alto posible bajo la encimera o usa un air gap listado, según el fabricante."],
+["Para proteger una llave de manguera exterior (hose bibb) contra contraflujo se usa:",["Una válvula de bola","Un rompedor de vacío (vacuum breaker)","Una PRV","Un sifón"],1,"P2902.4.3","Las salidas con rosca para manguera deben protegerse con un rompedor de vacío o dispositivo equivalente."],
+["El doble sifón (double trapping) de un aparato está:",["Permitido en cocinas","Permitido si hay ventilación","Prohibido","Permitido en lavanderías"],2,"P3201.5","Ningún aparato puede tener doble sifón."],
+["Unidades de descarga (DFU) de un lavamanos:",["½","1","2","3"],1,"Tabla P3004.1","Un lavamanos equivale a 1 DFU."],
+["Tamaño mínimo de un drenaje de edificio (building drain) que recibe un inodoro:",["2 pulg","2½ pulg","3 pulg","4 pulg"],2,"P3005.4","Un drenaje que recibe la descarga de un inodoro debe ser de al menos 3 pulg."]
+],
+IRE:[
+["En la pared, ningún punto a lo largo de la línea del piso debe estar a más de ___ de un receptáculo:",["4 pies","6 pies","8 pies","12 pies"],1,"E3901.2.1","Receptáculos instalados de modo que ningún punto de la pared quede a más de 6 pies de uno (12 pies entre ellos)."],
+["Se requiere receptáculo en cualquier espacio de pared de ___ o más de ancho:",["12 pulg","2 pies","3 pies","4 pies"],1,"E3901.2.2","Cualquier espacio de pared de 2 pies o más de ancho necesita receptáculo."],
+["En encimeras de cocina, ningún punto debe estar a más de ___ de un receptáculo:",["12 pulg","18 pulg","24 pulg","36 pulg"],2,"E3901.4.1","Ningún punto a lo largo de la pared de encimera a más de 24 pulg (48 pulg entre receptáculos). Espacios de 12 pulg o más necesitan uno."],
+["Número mínimo de circuitos de pequeños electrodomésticos de 20 A en la cocina:",["1","2","3","4"],1,"E3703.2","Se requieren al menos dos circuitos de 20 A para los receptáculos de encimera y del comedor."],
+["Los receptáculos de baño se alimentan con al menos un circuito de:",["15 A","20 A","30 A","40 A"],1,"E3703.4","Al menos un circuito de 20 A dedicado a los receptáculos del baño."],
+["El área de lavandería requiere al menos un circuito de:",["15 A","20 A","30 A","Ninguno dedicado"],1,"E3703.3","Un circuito de 20 A para los receptáculos de lavandería."],
+["Calibre mínimo de cobre para un circuito de 20 A:",["14 AWG","12 AWG","10 AWG","8 AWG"],1,"E3705 / Tabla E3705.1","15 A: 14 AWG. 20 A: 12 AWG. 30 A: 10 AWG (cable NM de cobre)."],
+["¿Dónde se requiere protección GFCI en receptáculos de 125 V, 15 y 20 A?",["Solo en baños","Baños, garajes, exteriores, cocinas, sótanos, crawl spaces, lavanderías y cerca de fregaderos","Solo en dormitorios","Solo en exteriores"],1,"E3902","Incluye baños, garajes, exteriores, crawl spaces, sótanos, encimeras de cocina, lavanderías y a 6 pies de fregaderos, tinas y duchas."],
+["¿Dónde se requiere protección AFCI?",["Solo en la cocina","En dormitorios, salas, comedores, pasillos, closets y áreas similares","Solo en exteriores","Solo en baños"],1,"E3902.16","Ramales de 120 V, 15 y 20 A en cocinas, salas, comedores, dormitorios, closets, pasillos, lavanderías y áreas similares."],
+["Servicio eléctrico mínimo para una vivienda unifamiliar:",["60 A","100 A","150 A","200 A"],1,"E3602.1","El servicio de una vivienda unifamiliar debe ser de al menos 100 A, 3 hilos."],
+["Espacio de trabajo frente a un panel eléctrico:",["24 pulg ancho × 30 pulg fondo","30 pulg ancho × 36 pulg fondo × 6½ pies alto","36 pulg ancho × 36 pulg fondo","30 pulg ancho × 30 pulg fondo"],1,"E3405.2","30 pulg de ancho (o el ancho del equipo), 36 pulg de profundidad y 6½ pies de altura libre."],
+["Un panel de distribución NO puede ubicarse en:",["Garajes","Sótanos","Closets de ropa y baños","Lavanderías"],2,"E3405.4","Los paneles no se permiten en closets de ropa, cerca de materiales combustibles fácilmente inflamables, ni en baños."],
+["Profundidad mínima de cubierta para cable UF enterrado directamente:",["6 pulg","12 pulg","18 pulg","24 pulg"],3,"Tabla E3803.1","Cable directo: 24 pulg. PVC: 18 pulg. Conduit metálico rígido: 6 pulg. Circuito residencial GFCI de 120 V y 20 A máx.: 12 pulg."],
+["Profundidad mínima de cubierta para conduit metálico rígido (RMC):",["6 pulg","12 pulg","18 pulg","24 pulg"],0,"Tabla E3803.1","El conduit metálico rígido o intermedio requiere 6 pulg de cubierta."],
+["Altura libre mínima de los conductores aéreos de servicio sobre la entrada de autos residencial:",["10 pies","12 pies","15 pies","18 pies"],1,"E3604.2.1","10 pies sobre áreas solo peatonales, 12 pies sobre propiedad residencial y entradas, 18 pies sobre calles públicas."],
+["Longitud mínima de una varilla de puesta a tierra (ground rod):",["6 pies","8 pies","10 pies","5 pies"],1,"E3608.1.4","La varilla debe tener al menos 8 pies de largo y quedar en contacto con el suelo en al menos 8 pies."],
+["Si una sola varilla no logra 25 ohms o menos, la segunda varilla debe estar separada al menos:",["3 pies","6 pies","8 pies","10 pies"],1,"E3608.4","Se agrega un electrodo suplementario separado al menos 6 pies del primero."],
+["El cable NM debe sujetarse a no más de ___ de cada caja y cada ___:",["8 pulg y 3 pies","12 pulg y 4½ pies","18 pulg y 6 pies","6 pulg y 4 pies"],1,"Tabla E3802.1","Sujetar dentro de 12 pulg de la caja y a intervalos no mayores de 4½ pies."],
+["Longitud libre mínima de conductor en una caja:",["3 pulg desde la caja","6 pulg desde el punto de entrada, sobresaliendo 3 pulg fuera de la caja","12 pulg","4 pulg"],1,"E3406.10.3","Al menos 6 pulg de conductor libre y que sobresalga al menos 3 pulg fuera de la abertura de la caja."],
+["Volumen de caja requerido por cada conductor calibre 12 AWG:",["2.0 pulg³","2.25 pulg³","2.5 pulg³","3.0 pulg³"],1,"Tabla E3905.12.2.1","14 AWG: 2.0 pulg³; 12 AWG: 2.25 pulg³; 10 AWG: 2.5 pulg³."],
+["Receptáculos exteriores requeridos en una vivienda unifamiliar:",["Uno al frente","Uno al frente y uno atrás, a no más de 6½ pies sobre el nivel","Dos al frente","Ninguno"],1,"E3901.7","Al menos uno al frente y uno atrás, accesibles desde el nivel del suelo y a no más de 6 pies 6 pulg de altura."],
+["En escaleras interiores con ___ o más contrahuellas se requiere interruptor de luz en cada nivel:",["3","4","6","8"],2,"E3903.3","Si hay seis o más contrahuellas entre niveles, se requiere control de la iluminación en cada nivel."],
+["Luminaria incandescente de superficie en un closet: distancia mínima al espacio de almacenamiento:",["6 pulg","12 pulg","18 pulg","24 pulg"],1,"E4003.12","Incandescente o LED con lámpara cerrada de superficie: 12 pulg. Fluorescente o LED de superficie y empotradas: 6 pulg."],
+["No se permiten luminarias colgantes ni ventiladores de techo dentro de la zona de una tina:",["2 pies horizontal y 6 pies vertical","3 pies horizontal y 8 pies vertical","4 pies horizontal y 8 pies vertical","5 pies horizontal y 10 pies vertical"],1,"E4003.11","Zona de 3 pies horizontales y 8 pies verticales desde el borde superior de la tina o el umbral de la ducha."],
+["Color del conductor neutro (aterrizado):",["Verde","Blanco o gris","Rojo","Negro"],1,"E3407.1","El neutro es blanco o gris. El conductor de puesta a tierra de equipos es verde, verde con franjas amarillas o desnudo."],
+["Garaje adjunto: receptáculos requeridos:",["Ninguno","Al menos uno por cada espacio de vehículo, a no más de 5½ pies del piso","Uno por cada 12 pies de pared","Solo para el abridor de puerta"],1,"E3901.9","Al menos un receptáculo por cada espacio de vehículo, a no más de 5½ pies sobre el piso, con protección GFCI."],
+["Receptáculos cerca de una piscina permanente: distancia mínima a la pared interior:",["3 pies","6 pies","10 pies","20 pies"],1,"E4203.1.1","Receptáculos a no menos de 6 pies de la pared interior de la piscina y con GFCI."]
+],
+IRM:[
+["Longitud máxima del ducto de escape de secadora de ropa (sin datos del fabricante):",["25 pies","30 pies","35 pies","50 pies"],2,"M1502.4.5.1","35 pies, restando 2½ pies por cada codo de 45° y 5 pies por cada codo de 90°."],
+["Diámetro nominal mínimo del ducto de escape de la secadora:",["3 pulg","4 pulg","5 pulg","6 pulg"],1,"M1502.4.4","El ducto es de 4 pulg nominal, liso por dentro y sin tornillos que penetren hacia el interior."],
+["La terminación del escape de secadora debe estar al menos a ___ de cualquier abertura del edificio:",["1 pie","3 pies","5 pies","10 pies"],1,"M1502.3","A no menos de 3 pies en cualquier dirección de aberturas hacia el edificio, con compuerta antirretorno y sin malla."],
+["Extracción mínima de un baño con ventilación intermitente:",["20 cfm","50 cfm","80 cfm","100 cfm"],1,"Tabla M1505.4.4","Baño: 50 cfm intermitente o 20 cfm continuo. Cocina: 100 cfm intermitente o 25 cfm continuo."],
+["Extracción mínima de una cocina con ventilación intermitente:",["50 cfm","75 cfm","100 cfm","150 cfm"],2,"Tabla M1505.4.4","La cocina requiere 100 cfm intermitente o 25 cfm continuo."],
+["Una campana de cocina requiere aire de reposición (makeup air) cuando extrae más de:",["200 cfm","300 cfm","400 cfm","600 cfm"],2,"M1503.6","Campanas de más de 400 cfm necesitan aire de reposición a una tasa aproximadamente igual."],
+["Aparato en el ático: pasillo de acceso mínimo y distancia máxima desde la abertura:",["22 pulg ancho y 20 pies","24 pulg ancho y 30 pies","30 pulg ancho y 20 pies","18 pulg ancho y 25 pies"],0,"M1305.1.3","Pasillo con piso sólido de al menos 22 pulg de ancho y no más de 20 pies de largo desde la abertura."],
+["Plataforma de trabajo frente al lado de servicio de un aparato en el ático:",["24 × 24 pulg","30 × 30 pulg","36 × 36 pulg","22 × 30 pulg"],1,"M1305.1.3","Se requiere un espacio de trabajo nivelado de al menos 30 × 30 pulg en el lado de servicio."],
+["Espacio de trabajo libre mínimo frente al lado de control de un aparato:",["24 pulg","30 pulg","36 pulg","18 pulg"],1,"M1305.1","Al menos 30 pulg de profundidad y altura frente al lado que requiere servicio."],
+["Aire de combustión por el método de aire interior estándar:",["20 pies³ por cada 1,000 Btu/h","50 pies³ por cada 1,000 Btu/h","100 pies³ por cada 1,000 Btu/h","10 pies³ por cada 1,000 Btu/h"],1,"G2407.5.1","El espacio debe tener al menos 50 pies³ por cada 1,000 Btu/h de los aparatos instalados."],
+["Prueba de presión de tubería de gas nueva:",["1 psi por 5 min","1½ veces la presión de trabajo, no menos de 3 psig, por 10 min","10 psi por 1 hora","La presión de trabajo por 5 min"],1,"G2417.4.1 / G2417.4.2","1½ veces la presión de trabajo, nunca menos de 3 psig, durante al menos 10 minutos."],
+["Válvula de cierre de gas de un aparato: ubicación máxima:",["3 pies del aparato","6 pies del aparato y en el mismo cuarto","10 pies del aparato","En el medidor"],1,"G2420.5.1","Accesible, a no más de 6 pies del aparato y en el mismo cuarto, antes de la unión."],
+["Trampa de sedimentos (drip leg) en la entrada de gas de un aparato:",["No se requiere","Requerida lo más cerca posible de la entrada del aparato","Solo en aparatos exteriores","Solo en secadoras"],1,"G2419.4","Se requiere trampa de sedimentos antes de la entrada del aparato (excepto en ciertos aparatos como luces, estufas y secadoras)."],
+["Separación máxima de soportes para tubería de gas de acero de ½ pulg:",["4 pies","6 pies","8 pies","10 pies"],1,"Tabla G2424.1","½ pulg: 6 pies; ¾ a 1 pulg: 8 pies; 1¼ pulg y mayores (horizontal): 10 pies."],
+["Conductor de unión (bonding) para tubería CSST:",["10 AWG cobre","8 AWG cobre","6 AWG cobre","4 AWG aluminio"],2,"G2411.1.1","El CSST se une directamente al sistema de electrodos con un conductor de cobre no menor de 6 AWG."],
+["Separación del ducto de ventilación tipo B a combustibles:",["0 pulg","1 pulg","3 pulg","6 pulg"],1,"G2426 / listado","El ventilador tipo B normalmente requiere 1 pulg de separación a combustibles, según su listado."],
+["Tubería de drenaje de condensado: tamaño y pendiente mínimos:",["½ pulg y 1/16 pulg por pie","¾ pulg y ⅛ pulg por pie","1 pulg y ¼ pulg por pie","¾ pulg y ¼ pulg por pie"],1,"M1411.3.2","No menor de ¾ pulg y con pendiente de al menos ⅛ pulg por pie (1%)."],
+["Un equipo con serpentín de enfriamiento sobre un techo terminado requiere:",["Nada adicional","Bandeja auxiliar o drenaje secundario, o interruptor de rebose","Solo una bomba","Un sifón doble"],1,"M1411.3.1","Se requiere protección contra desbordes: bandeja auxiliar con drenaje, salida secundaria o interruptor que apague el equipo."],
+["Los puertos de servicio de refrigerante en exteriores deben tener:",["Tapas plásticas","Tapas con cerradura o que requieran herramienta especial","Ninguna protección","Pintura de seguridad"],1,"M1411.6","Tapas a prueba de manipulación para evitar el acceso no autorizado al refrigerante."],
+["Equipo apoyado sobre el terreno: elevación mínima:",["1 pulg","2 pulg","3 pulg","6 pulg"],2,"M1305.1.4.1","Se apoya sobre una superficie nivelada al menos 3 pulg sobre el nivel del terreno."],
+["Fuga máxima total de ductos en la prueba (IRC 2021):",["2 cfm por 100 pies²","4 cfm por 100 pies²","6 cfm por 100 pies²","8 cfm por 100 pies²"],1,"N1103.3.3","La fuga total no debe exceder 4.0 cfm por cada 100 pies² de área acondicionada (CFM25)."],
+["Aislamiento mínimo de ductos de suministro en el ático:",["R-4","R-6","R-8","R-13"],2,"N1103.3.1","Ductos de suministro y retorno en áticos: R-8 (≥ 3 pulg de diámetro). En otras partes: R-6."],
+["El aire de retorno NO puede tomarse de:",["Sala","Pasillo","Baños, cocinas y garajes","Dormitorios"],2,"M1602.2","Se prohíbe tomar aire de retorno de baños, cocinas, garajes, cuartos de máquinas con aparatos de combustión, etc."],
+["Chimenea de mampostería: altura sobre el techo:",["2 pies sobre el techo","3 pies sobre el techo y 2 pies más alta que cualquier parte a 10 pies","5 pies sobre el techo","1 pie sobre la cumbrera"],1,"R1003.9","Al menos 3 pies sobre el punto donde atraviesa el techo y 2 pies más alta que cualquier parte del edificio dentro de 10 pies."],
+["Extensión del hogar (hearth extension) para una abertura de chimenea menor de 6 pies²:",["12 pulg al frente y 6 pulg a los lados","16 pulg al frente y 8 pulg a los lados","20 pulg al frente y 12 pulg a los lados","8 pulg al frente y 4 pulg a los lados"],1,"R1001.10","16 pulg al frente y 8 pulg a cada lado. Para aberturas de 6 pies² o más: 20 y 12 pulg."],
+["Aparatos de gas en dormitorios o baños solo se permiten si son:",["De tiro natural","De ventilación directa (direct-vent)","Sin ventilación","De cualquier tipo"],1,"G2406.2","Se prohíben, salvo aparatos de ventilación directa u otras excepciones específicas."],
+["Ventilación mecánica de toda la casa se requiere cuando la hermeticidad de la vivienda es menor de:",["3 ACH50","5 ACH50","7 ACH50","10 ACH50"],1,"R303.4","Si la tasa de infiltración es menor de 5 cambios de aire por hora a 50 Pa, se requiere ventilación mecánica de toda la casa."],
+["Las terminaciones de escape deben estar al menos a ___ de una toma de aire mecánica:",["3 pies","5 pies","10 pies","15 pies"],2,"M1504.3","A 10 pies de tomas mecánicas de aire exterior y a 3 pies de linderos, puertas y ventanas que abren."]
+],
+OSHA:[
+["Altura a partir de la cual se requiere protección contra caídas en construcción:",["4 pies","6 pies","10 pies","15 pies"],1,"29 CFR 1926.501(b)(1)","Se requiere protección (barandas, redes o arnés) a 6 pies o más sobre el nivel inferior."],
+["Altura del pasamanos superior de una baranda de protección (guardrail):",["36 pulg ± 3","42 pulg ± 3","45 pulg ± 3","48 pulg ± 3"],1,"1926.502(b)(1)","El riel superior va a 42 pulg, con tolerancia de 3 pulg hacia arriba o hacia abajo."],
+["Fuerza que debe resistir el riel superior de una baranda:",["100 lb","150 lb","200 lb","300 lb"],2,"1926.502(b)(3)","200 lb aplicadas hacia afuera o hacia abajo, a 2 pulg del borde superior. El riel intermedio resiste 150 lb."],
+["Altura mínima de un rodapié (toeboard):",["2 pulg","3½ pulg","6 pulg","12 pulg"],1,"1926.502(j)(3)","El rodapié tiene al menos 3½ pulg de alto y resiste 50 lb."],
+["Resistencia mínima de un anclaje para arnés personal (sistema de detención de caídas), por trabajador:",["1,000 lb","3,000 lb","5,000 lb","10,000 lb"],2,"1926.502(d)(15)","5,000 lb por trabajador conectado, o diseño por persona calificada con factor de seguridad de 2."],
+["Caída libre máxima permitida con un sistema personal de detención de caídas:",["2 pies","4 pies","6 pies","10 pies"],2,"1926.502(d)(16)(iii)","El sistema debe limitar la caída libre a 6 pies y evitar que el trabajador golpee el nivel inferior."],
+["Una cubierta de hueco en el piso debe:",["Ser de cartón grueso","Soportar 2 veces la carga esperada, estar asegurada y marcada \"HOLE\" o \"COVER\"","Estar pintada de rojo","Soportar 100 lb"],1,"1926.502(i)","Debe soportar al menos el doble del peso de trabajadores, equipo y materiales, asegurarse y marcarse."],
+["Se requiere escalera de mano o de pasos cuando hay un cambio de nivel de:",["12 pulg o más","19 pulg o más","24 pulg o más","30 pulg o más"],1,"1926.1051(a)","Un cambio de elevación de 19 pulg o más necesita escalera o rampa."],
+["Una escalera portátil para subir a otro nivel debe sobresalir del punto de apoyo superior al menos:",["1 pie","2 pies","3 pies","4 pies"],2,"1926.1053(b)(1)","Los rieles laterales sobresalen al menos 3 pies sobre la superficie de acceso."],
+["Ángulo correcto de una escalera de extensión:",["1 pie de base por cada 2 de altura","1 pie de base por cada 4 de altura","1 pie de base por cada 6 de altura","Vertical"],1,"1926.1053(b)(5)(i)","Relación 1:4: la base se separa 1 pie por cada 4 pies de altura de trabajo."],
+["En una escalera de tijera, el escalón superior:",["Se puede usar si hay alguien sosteniendo","No se debe usar como escalón","Se puede usar con casco","Se puede usar si la escalera es de fibra de vidrio"],1,"1926.1053(b)(13)","No se permite pararse en el escalón superior ni en la tapa de la escalera de tijera."],
+["En andamios, la protección contra caídas se requiere a partir de:",["6 pies","8 pies","10 pies","15 pies"],2,"1926.451(g)(1)","Para andamios, el umbral es 10 pies sobre el nivel inferior."],
+["Un andamio y sus componentes deben soportar su propio peso y al menos ___ veces la carga prevista:",["2","3","4","6"],2,"1926.451(a)(1)","Cada andamio soporta su peso y al menos 4 veces la carga máxima prevista."],
+["Separación máxima entre tablones de una plataforma de andamio:",["½ pulg","1 pulg","2 pulg","3 pulg"],1,"1926.451(b)(1)(i)","La plataforma va completamente entablada, con espacios no mayores de 1 pulg."],
+["Una excavación requiere sistema de protección (entibado, talud o caja) a partir de:",["3 pies","4 pies","5 pies","8 pies"],2,"1926.652(a)(1)","A partir de 5 pies de profundidad, salvo en roca estable. A más de 20 pies lo diseña un ingeniero profesional."],
+["En zanjas de 4 pies o más de profundidad, la salida (escalera o rampa) debe estar a no más de:",["10 pies","25 pies","50 pies","100 pies"],1,"1926.651(c)(2)","Se necesita un medio de salida a no más de 25 pies de recorrido lateral."],
+["Distancia mínima del material excavado (spoil) al borde de la zanja:",["1 pie","2 pies","4 pies","6 pies"],1,"1926.651(j)(2)","El material y el equipo se mantienen al menos 2 pies del borde."],
+["¿Quién inspecciona las excavaciones a diario y después de cada lluvia?",["Cualquier trabajador","Una persona competente","El inspector municipal","El dueño de la obra"],1,"1926.651(k)","Una persona competente inspecciona antes de iniciar labores, según se necesite durante el turno y tras cada lluvia."],
+["Herramientas eléctricas en obra se protegen con:",["Solo fusibles","GFCI o un programa de puesta a tierra asegurada","Cinta aislante","Nada si son de doble aislamiento"],1,"1926.404(b)(1)","El empleador usa GFCI en receptáculos temporales o un programa documentado de conductores a tierra asegurados."],
+["Las extensiones eléctricas en obra deben ser:",["De dos hilos","De tres hilos, para uso pesado o extra pesado","De cualquier tipo","Solo de color naranja"],1,"1926.405(a)(2)(ii)(J)","Cordones flexibles de 3 hilos diseñados para uso pesado o extra pesado."],
+["Una grúa que trabaja cerca de líneas eléctricas de hasta 350 kV debe mantener al menos:",["6 pies","10 pies","20 pies","50 pies"],2,"1926.1408(a)(2)","Con la opción de distancia fija, 20 pies para líneas de hasta 350 kV (50 pies por encima de 350 kV)."],
+["Distancia máxima de recorrido hasta un extintor en obra:",["50 pies","75 pies","100 pies","150 pies"],2,"1926.150(c)(1)(i)","Un extintor de al menos 2A por cada 3,000 pies² y a no más de 100 pies de recorrido."],
+["Aire comprimido para limpieza debe reducirse a menos de:",["15 psi","30 psi","50 psi","90 psi"],1,"1926.302(b)(4)","Menos de 30 psi, con protección efectiva contra partículas y protección personal."],
+["Límite de exposición (PEL) de sílice cristalina respirable en construcción:",["25 µg/m³","50 µg/m³","100 µg/m³","250 µg/m³"],1,"1926.1153","50 µg/m³ promedio en 8 horas; el nivel de acción es 25 µg/m³."],
+["Plazo para reportar a OSHA la muerte de un trabajador:",["4 horas","8 horas","24 horas","7 días"],1,"1904.39","Una muerte se reporta en 8 horas. Hospitalización, amputación o pérdida de un ojo: 24 horas."],
+["Por cuánto tiempo se conserva el registro OSHA 300 de lesiones:",["1 año","3 años","5 años","7 años"],2,"1904.33","Los registros 300, 300A y 301 se guardan 5 años después del año que cubren."],
+["Las Hojas de Datos de Seguridad (SDS) forman parte del programa de:",["Protección contra caídas","Comunicación de riesgos (HazCom)","Excavaciones","Andamios"],1,"1926.59 / 1910.1200","HazCom exige etiquetas, SDS disponibles para cada químico y capacitación a los trabajadores."],
+["La capacitación en protección contra caídas la imparte:",["Cualquier compañero","Una persona competente","El proveedor del arnés","El inspector de OSHA"],1,"1926.503(a)","Una persona competente capacita a cada trabajador expuesto y se guarda una certificación escrita."],
+["Si no hay clínica u hospital razonablemente accesible, la obra debe tener:",["Un médico de planta","Una persona capacitada en primeros auxilios","Una ambulancia","Nada"],1,"1926.50(c)","Debe haber una persona con certificado válido de primeros auxilios disponible."],
+["Varillas (rebar) expuestas sobre las que un trabajador podría caer deben:",["Pintarse","Protegerse para eliminar el riesgo de empalamiento","Doblarse con martillo","Marcarse con cinta"],1,"1926.701(b)","Todo acero de refuerzo saliente debe protegerse para eliminar el riesgo de empalamiento."]
+],
+NEG:[
+["Plazo para completar el Formulario I-9 de un empleado nuevo:",["El primer día","3 días hábiles después de empezar","30 días","Antes del primer pago"],1,"USCIS / 8 CFR 274a.2","El empleado llena la sección 1 el primer día; el empleador completa la sección 2 dentro de 3 días hábiles."],
+["Conservación del Formulario I-9:",["1 año después de contratar","3 años después de contratar o 1 año después del despido, lo que sea más tarde","5 años siempre","Solo mientras trabaje"],1,"8 CFR 274a.2(b)(2)","Se guarda 3 años desde la contratación o 1 año desde que termina el empleo, lo que ocurra después."],
+["Formulario que llena el empleado para indicar su retención de impuestos federales:",["W-2","W-4","1099","941"],1,"IRS","El W-4 indica al empleador cuánto retener del impuesto sobre la renta."],
+["Fecha límite para entregar el W-2 a los empleados:",["31 de enero","15 de febrero","15 de marzo","15 de abril"],0,"IRS","El W-2 se entrega a cada empleado y se presenta a la SSA a más tardar el 31 de enero."],
+["Formulario trimestral para reportar retenciones e impuestos FICA:",["Formulario 940","Formulario 941","Formulario W-3","Formulario 1096"],1,"IRS","El 941 es trimestral. El 940 es la declaración anual del impuesto de desempleo federal (FUTA)."],
+["Tasa de Seguro Social y Medicare que paga el empleador (cada uno):",["6.2% y 1.45%","7.65% y 2.9%","12.4% y 2.9%","5% y 1%"],0,"IRS Pub. 15","El empleador paga 6.2% de Seguro Social (hasta el tope anual) y 1.45% de Medicare; el empleado paga lo mismo."],
+["El impuesto FUTA se calcula sobre los primeros ___ de salario por empleado:",["$5,000","$7,000","$10,000","$15,000"],1,"IRS Pub. 15","6.0% sobre los primeros $7,000; con el crédito estatal completo de 5.4% la tasa neta es 0.6%."],
+["Bajo la FLSA, las horas extra se pagan a:",["1 vez la tarifa","1.5 veces la tarifa regular por horas sobre 40 en la semana","2 veces la tarifa","1.5 veces por horas sobre 8 al día en todo el país"],1,"FLSA, 29 U.S.C. 207","Tiempo y medio por cada hora sobre 40 en la semana laboral. Algunos estados además exigen extra por día."],
+["Salario mínimo federal:",["$5.15","$7.25","$10.00","$15.00"],1,"FLSA","El mínimo federal es $7.25 por hora. Si el estado fija uno mayor, se paga el mayor."],
+["Por cuánto tiempo se guardan los registros de nómina según la FLSA:",["1 año","2 años","3 años","7 años"],2,"29 CFR 516.5","Registros de nómina: 3 años. Tarjetas de tiempo y tablas de tarifas: 2 años."],
+["El IRS recomienda conservar los registros de impuestos de empleo al menos:",["2 años","3 años","4 años","10 años"],2,"IRS Pub. 15","Al menos 4 años después de que vence o se paga el impuesto, lo que sea más tarde."],
+["La ecuación básica de contabilidad es:",["Activos = Pasivos + Capital","Activos = Ingresos − Gastos","Pasivos = Activos + Capital","Capital = Ingresos + Activos"],0,"Contabilidad","Todo lo que la empresa tiene (activos) se financia con deudas (pasivos) o con capital del dueño."],
+["La razón corriente (current ratio) se calcula:",["Activos totales ÷ pasivos totales","Activos corrientes ÷ pasivos corrientes","Ingresos ÷ gastos","Capital ÷ deuda"],1,"Finanzas","Mide la liquidez: activos corrientes entre pasivos corrientes. Más de 1 significa que cubre sus deudas a corto plazo."],
+["Capital de trabajo (working capital):",["Activos corrientes − pasivos corrientes","Ingresos − costo directo","Activos − capital","Efectivo + inventario"],0,"Finanzas","Es lo que queda de los activos corrientes después de pagar los pasivos corrientes."],
+["Un costo de $100,000 con un margen de ganancia deseado de 20% sobre el precio de venta da un precio de:",["$120,000","$125,000","$118,000","$140,000"],1,"Estimación","Precio = costo ÷ (1 − margen) = 100,000 ÷ 0.80 = $125,000."],
+["Si a un costo de $80,000 se le aplica un markup de 25%, el margen sobre el precio es:",["25%","20%","15%","30%"],1,"Estimación","Precio = $100,000; ganancia $20,000 ÷ $100,000 = 20% de margen."],
+["Depreciación en línea recta de un equipo de $50,000, valor residual $5,000 y vida de 5 años:",["$10,000 por año","$9,000 por año","$11,000 por año","$5,000 por año"],1,"Contabilidad","(50,000 − 5,000) ÷ 5 = $9,000 por año."],
+["Punto de equilibrio en unidades:",["Costos fijos ÷ (precio − costo variable unitario)","Costos variables ÷ precio","Precio ÷ costos fijos","Costos totales ÷ unidades"],0,"Finanzas","Se divide el costo fijo entre la contribución marginal por unidad."],
+["El método de porcentaje de avance (percentage of completion) reconoce ingresos:",["Al terminar la obra","Conforme avanza la obra","Al cobrar","Al firmar el contrato"],1,"Contabilidad de obra","Reconoce ingreso y ganancia en proporción al avance, normalmente según costos incurridos frente a costos estimados."],
+["La retención (retainage) en un contrato es:",["Un impuesto","Un porcentaje del pago que se retiene hasta terminar la obra","Un seguro","Un anticipo"],1,"Contratos","El dueño retiene un porcentaje de cada pago para asegurar la terminación y corrección de defectos."],
+["Una fianza de cumplimiento (performance bond) garantiza que:",["Se pagará a los subcontratistas","El contratista terminará la obra según el contrato","El contratista presentará oferta","Se pagarán los impuestos"],1,"Fianzas","La de cumplimiento garantiza la obra. La de pago (payment bond) garantiza el pago a subcontratistas y proveedores."],
+["Un gravamen de constructor (mechanic's lien) es:",["Un permiso de obra","Un derecho sobre la propiedad para cobrar trabajo o materiales no pagados","Un seguro","Una multa"],1,"Ley estatal","Permite reclamar contra la propiedad mejorada. Plazos y avisos previos cambian según el estado."],
+["Una orden de cambio (change order) es:",["Una factura","Una modificación escrita del alcance, precio o plazo del contrato","Una queja del cliente","Un permiso nuevo"],1,"Contratos","Documenta por escrito y con firmas cualquier cambio al contrato original."],
+["Los daños liquidados (liquidated damages) son:",["Pagos por lesiones","Un monto acordado por cada día de retraso","El costo de los materiales","La ganancia del contratista"],1,"Contratos","Cantidad fija establecida en el contrato que el contratista paga por cada día de retraso."],
+["En una empresa individual (sole proprietorship), el dueño tiene:",["Responsabilidad limitada","Responsabilidad personal ilimitada","Ninguna responsabilidad","Responsabilidad solo por impuestos"],1,"Tipos de empresa","Los bienes personales del dueño responden por las deudas del negocio. Una LLC o corporación limita esa responsabilidad."],
+["El seguro de compensación al trabajador (workers' comp) cubre:",["Daños a la propiedad del cliente","Lesiones de empleados en el trabajo, sin importar la culpa","Robo de herramientas","Errores de diseño"],1,"Seguros","Paga gastos médicos y salario perdido de empleados lesionados en el trabajo."],
+["El seguro de responsabilidad general (general liability) cubre:",["Lesiones de los empleados","Lesiones o daños a terceros causados por la operación","Vehículos de la empresa","Herramientas propias"],1,"Seguros","Cubre reclamos de terceros por lesiones corporales o daños a su propiedad."],
+["La regla RRP de la EPA sobre pintura con plomo aplica a viviendas construidas antes de:",["1960","1970","1978","1990"],2,"40 CFR 745","Renovaciones en viviendas y guarderías construidas antes de 1978 requieren empresa certificada y prácticas seguras."],
+["Antes de iniciar una renovación bajo la regla RRP se entrega al dueño el folleto:",["Protect Your Family","Renovate Right","Lead Safe Homes","Ninguno"],1,"40 CFR 745.84","Se entrega el folleto Renovate Right de 7 a 60 días antes de empezar (o al inicio, con constancia)."],
+["La ganancia bruta (gross profit) de una obra es:",["Ingresos − costos directos de la obra","Ingresos − todos los gastos e impuestos","Activos − pasivos","Ingresos + gastos"],0,"Contabilidad","Ingresos menos costos directos. Después se restan gastos generales (overhead) para llegar a la utilidad neta."]
+]
+};
+const ALL=[];CATS.forEach(c=>BANK[c.id].forEach((r,i)=>ALL.push({id:c.id+"-"+(i+1),cat:c.id,n:i+1,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));
+const $=i=>document.getElementById(i),L="ABCD";
+const KEY="simConstr1";
+let S={cat:"ALL",cur:ALL[0].id,mode:"study",ans:{},order:null,q:""};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function visible(){
+ let list=S.order?S.order.map(i=>byId[i]).filter(Boolean):ALL.slice();
+ if(S.cat!=="ALL")list=list.filter(x=>x.cat===S.cat);
+ if(S.q){const t=norm(S.q);list=list.filter(x=>norm(x.q+" "+x.o.join(" ")+" "+x.ref).includes(t))}
+ return list;
+}
+function tabs(){
+ const items=[{id:"ALL",name:"Todas",n:ALL.length}].concat(CATS.map(c=>({id:c.id,name:c.id,n:BANK[c.id].length})));
+ $("tabs").innerHTML=items.map(t=>`<button class="tab" data-c="${t.id}" aria-pressed="${S.cat===t.id}">${t.name}<small>${t.n}</small></button>`).join("");
+}
+function list(){
+ const v=visible();
+ if(!v.length){$("list").innerHTML='<p class="empty">No hay preguntas que coincidan con la búsqueda.</p>';return}
+ let html="",last=null;
+ const groups=S.order?[{id:null,items:v}]:CATS.map(c=>({id:c.id,items:v.filter(x=>x.cat===c.id)})).filter(g=>g.items.length);
+ groups.forEach(g=>{
+  if(g.id){const c=CATS.find(k=>k.id===g.id);const done=g.items.filter(x=>S.ans[x.id]!=null).length;
+   html+=`<div class="cat" style="--c:${c.c}">${c.name}<span>${done}/${g.items.length} respondidas</span></div>`}
+  else html+=`<div class="cat" style="--c:var(--y)">Orden mezclado<span>${v.length} preguntas</span></div>`;
+  html+=g.items.map(x=>{const a=S.ans[x.id];const st=a==null?"":a===x.a?"ok":"bad";
+   return `<button class="it" data-id="${x.id}" aria-current="${x.id===S.cur}"><span class="n">${x.cat}<br>${x.n}</span><span>${esc(x.q)}</span><span class="st ${st}"></span></button>`}).join("");
+ });
+ $("list").innerHTML=html;
+ const cur=$("list").querySelector('[aria-current=true]');if(cur)cur.scrollIntoView({block:"nearest"});
+}
+function show(){
+ const v=visible();
+ let x=byId[S.cur];
+ if(!x||!v.includes(x)){x=v[0];if(x)S.cur=x.id}
+ if(!x){$("qt").textContent="";$("opts").innerHTML="";$("ex").hidden=true;return}
+ const c=CATS.find(k=>k.id===x.cat);
+ $("chip").style.setProperty("--c",c.c);
+ $("chip").querySelector("span").textContent=`${c.name} · Pregunta ${x.n} de ${BANK[x.cat].length}`;
+ $("qt").textContent=x.q;
+ const a=S.ans[x.id],reveal=S.mode==="study"||a!=null;
+ $("opts").innerHTML=x.o.map((o,i)=>{let k="";if(reveal&&i===x.a)k="ok";else if(a===i&&i!==x.a)k="bad";
+  return `<button class="op ${k}" data-i="${i}" ${reveal?"disabled":""}><b>${L[i]}</b><span>${esc(o)}</span></button>`}).join("");
+ $("ex").hidden=!reveal;
+ $("exT").textContent=(S.mode==="prac"&&a!=null?(a===x.a?"¡Correcto! ":"Incorrecto. La respuesta es "+L[x.a]+". "):"")+x.ex;
+ $("exR").textContent="Sección: "+x.ref;
+ const i=v.indexOf(x);$("prev").disabled=i<=0;$("next").disabled=i>=v.length-1;
+}
+function score(){
+ const ids=Object.keys(S.ans).filter(k=>byId[k]);const ok=ids.filter(k=>S.ans[k]===byId[k].a).length;
+ $("sOk").textContent=ok;$("sBad").textContent=ids.length-ok;$("sPct").textContent=ids.length?Math.round(ok*100/ids.length)+"%":"–";
+}
+function modeBtns(){$("mStudy").setAttribute("aria-pressed",S.mode==="study");$("mPrac").setAttribute("aria-pressed",S.mode==="prac")}
+function all(){tabs();modeBtns();$("q").value=S.q;show();list();score();save();window.claude?.hot?.snapshot?.(()=>S)}
+function move(d){const v=visible();const i=v.findIndex(x=>x.id===S.cur);const n=v[i+d];if(n){S.cur=n.id;all()}}
+function answer(i){const x=byId[S.cur];if(!x||S.mode==="study"||S.ans[x.id]!=null)return;S.ans[x.id]=i;all()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;S.cat=b.dataset.c;S.cur=(visible()[0]||{}).id;all()});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;S.cur=b.dataset.id;all();if(innerWidth<=820)$("ans").scrollIntoView({behavior:"smooth"})});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".op");if(b)answer(+b.dataset.i)});
+$("prev").addEventListener("click",()=>move(-1));$("next").addEventListener("click",()=>move(1));
+$("mStudy").addEventListener("click",()=>{S.mode="study";all()});$("mPrac").addEventListener("click",()=>{S.mode="prac";all()});
+$("q").addEventListener("input",e=>{S.q=e.target.value;all()});
+$("mix").addEventListener("click",()=>{if(S.order){S.order=null;$("mix").textContent="Mezclar"}else{const a=ALL.map(x=>x.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}S.order=a;S.cur=(visible()[0]||{}).id;$("mix").textContent="Orden por categoría"}all()});
+$("reset").addEventListener("click",()=>{S.ans={};all()});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.key.toUpperCase();
+ if(["1","2","3","4"].includes(k))answer(+k-1);else if("ABCD".includes(k)&&k.length===1)answer(L.indexOf(k));
+ else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1)}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1)}});
+addEventListener("claude:export",e=>e.detail.setRows("#list",ALL.map(x=>({"Categoría":x.cat,"N.º":x.n,"Pregunta":x.q,"Opciones":x.o.map((o,i)=>L[i]+") "+o).join(" | "),"Respuesta":L[x.a]+") "+x.o[x.a],"Sección":x.ref,"Explicación":x.ex}))));
+const start=d=>{if(d&&d.ans)Object.assign(S,d);if(S.order)$("mix").textContent="Orden por categoría";all()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
