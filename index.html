@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de construcción</title>
 <meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), plomería (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas ordenada por categoría está a un lado y la respuesta con su explicación y sección del código al otro. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffc20e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +39,9 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .mode{display:flex;border:2px solid var(--blk);border-radius:6px;overflow:hidden}
 .mode button{min-height:40px;padding:0 12px;border:0;background:#fff8;color:var(--blk);font-weight:700;cursor:pointer}
 .mode button[aria-pressed=true]{background:var(--blk);color:var(--y)}
+#install{background:var(--blk);color:var(--y)}
+#help{background:var(--blk);color:#fff;padding:14px max(16px,3vw);font-size:15px}
+#help b{color:var(--y)}#help button{margin-left:8px;min-height:36px;padding:0 12px;border:2px solid var(--y);background:transparent;color:var(--y);border-radius:6px;font-weight:700;cursor:pointer}
 .act{min-height:44px;padding:0 12px;border:2px solid var(--blk);border-radius:6px;background:transparent;color:var(--blk);font-weight:700;cursor:pointer}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:0}
 #list{overflow:auto;border-right:2px solid var(--line);background:var(--pan)}
@@ -99,8 +107,10 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
   </div>
   <button class="act" id="mix">Mezclar</button>
   <button class="act" id="reset">Reiniciar</button>
+  <button class="act" id="install" hidden>Instalar app</button>
  </div>
 </header>
+<div id="help" hidden></div>
 <main>
  <nav id="list" aria-label="Preguntas"></nav>
  <section id="ans" aria-live="polite">
@@ -396,6 +406,20 @@ addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.ke
  if(["1","2","3","4"].includes(k))answer(+k-1);else if("ABCD".includes(k)&&k.length===1)answer(L.indexOf(k));
  else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1)}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1)}});
 addEventListener("claude:export",e=>e.detail.setRows("#list",ALL.map(x=>({"Categoría":x.cat,"N.º":x.n,"Pregunta":x.q,"Opciones":x.o.map((o,i)=>L[i]+") "+o).join(" | "),"Respuesta":L[x.a]+") "+x.o[x.a],"Sección":x.ref,"Explicación":x.ex}))));
+
+let dp=null;const ib=$("install"),hp=$("help");
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(!standalone&&location.protocol.startsWith("http")&&"serviceWorker"in navigator){
+ navigator.serviceWorker.register("sw.js").then(()=>{ib.hidden=false}).catch(()=>{});
+}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;ib.hidden=false});
+addEventListener("appinstalled",()=>{ib.hidden=true;hp.hidden=true;dp=null});
+ib.addEventListener("click",async()=>{
+ if(dp){dp.prompt();await dp.userChoice.catch(()=>{});dp=null;return}
+ hp.innerHTML=(ios?"En iPhone o iPad: toca <b>Compartir</b> en Safari y luego <b>Agregar a pantalla de inicio</b>.":"Abre el menú del navegador (⋮ o …) y elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.")+'<button id="hclose">Cerrar</button>';
+ hp.hidden=false;$("hclose").addEventListener("click",()=>{hp.hidden=true});
+});
 const start=d=>{if(d&&d.ans)Object.assign(S,d);if(S.order)$("mix").textContent="Orden por categoría";all()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -1,0 +1,15 @@
+{
+  "name": "SmartCuestionar · Simulador de construcción",
+  "short_name": "SmartCuestionar",
+  "description": "Preguntas de estudio IRC, plomería, electricidad, mecánica, OSHA y negocio.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#ffc20e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
