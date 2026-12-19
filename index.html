@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de construcción</title>
-<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), plomería (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas ordenada por categoría está a un lado y la respuesta con su explicación y sección del código al otro. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
+<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), plomería (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas ordenada por categoría está a un lado y la respuesta con su explicación y sección del código al otro. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffc20e">
 <link rel="icon" href="icon-192.png">
@@ -65,6 +65,37 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);mi
 .op.ok{border-color:var(--ok);background:var(--okb)}.op.ok b{background:var(--ok);color:#fff}
 .op.bad{border-color:var(--bad);background:var(--badb)}.op.bad b{background:var(--bad);color:#fff}
 #ex{border-left:6px solid var(--bp);background:var(--pan);padding:14px 18px;border-radius:0 8px 8px 0}
+#fig:empty{display:none}
+#fig svg{display:block;width:100%;max-width:440px;height:auto;margin:4px 0 12px;font-family:Archivo,system-ui,sans-serif}
+#fig .s,#fig .s0{stroke:var(--ink);stroke-width:2;fill:none}
+#fig .g{fill:light-dark(#e6dfcf,#34302a);stroke:var(--ink);stroke-width:1.5}
+#fig .g2{fill:light-dark(#e6dfcf,#34302a);stroke:var(--ink);stroke-width:2}
+#fig .gd{fill:light-dark(#cdbf9f,#4a4234);stroke:none}
+#fig .w{fill:light-dark(#fbf8f1,#1f1d1a);stroke:var(--ink);stroke-width:1.5}
+#fig .gl{fill:light-dark(#cfe6f7,#1d3a52);stroke:var(--ink);stroke-width:1.5}
+#fig .no{fill:rgba(228,87,46,.12);stroke:#e4572e;stroke-width:1.5;stroke-dasharray:6 4}
+#fig .hb{fill:rgba(228,87,46,.25);stroke:#e4572e;stroke-width:2.5}
+#fig .hf{fill:#e4572e}
+#fig .h{stroke:#e4572e;stroke-width:2.5}
+#fig .d{stroke:var(--mut);stroke-width:1.5}
+#fig .d2{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}
+#fig .dash{stroke:var(--bp);stroke-width:2;stroke-dasharray:8 5}
+#fig .pipe{fill:none;stroke:var(--bp);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+#fig .pipe2{fill:var(--bp);stroke:none}
+#fig .wat{fill:none;stroke:#5aa7ec;stroke-width:8;opacity:.8}
+#fig .t{fill:var(--ink);font-size:13px}
+#fig .th{fill:#e4572e;font-size:14px;font-weight:800}
+.bars{display:grid;gap:6px;margin:4px 0 12px}
+.br{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;font-size:14px}
+.br span{font-weight:800;color:var(--mut)}
+.br>div{position:relative;min-height:30px;display:flex;align-items:center}
+.br i{position:absolute;left:0;top:0;bottom:0;background:light-dark(#e6dfcf,#34302a);border-radius:4px}
+.br em{position:relative;font-style:normal;padding:0 8px}
+.br.on i{background:#e4572e}.br.on em{color:#fff;font-weight:700}.br.on span{color:#e4572e}
+.cap{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.key{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+.key b{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#e4572e;color:#fff;font-size:26px;font-weight:800;flex:none}
+.key span{font-size:13px;color:var(--mut)}.key p{margin:0;font-weight:700;font-size:17px}
 #ex h3{margin:0 0 4px;font-size:15px;color:var(--bp)}
 #ex p{margin:0;max-width:70ch}
 #ex .ref{margin-top:8px;font-size:14px;font-weight:700}
@@ -117,7 +148,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
   <div class="chip" id="chip"><i></i><span></span></div>
   <h2 id="qt"></h2>
   <div id="opts"></div>
-  <div id="ex" hidden><h3>Explicación</h3><p id="exT"></p><div class="ref" id="exR"></div></div>
+  <div id="ex" hidden><div id="fig"></div><h3>Explicación</h3><p id="exT"></p><div class="ref" id="exR"></div></div>
   <div class="nav">
    <button id="prev">← Anterior</button>
    <button id="next" class="go">Siguiente →</button>
@@ -126,6 +157,236 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
  </section>
 </main>
 <footer>Preguntas de estudio escritas a partir del International Residential Code 2021 (y NEC para electricidad), las normas OSHA 29 CFR 1926/1904 y reglas federales de negocio. Tu estado puede haber adoptado otra edición o enmiendas: confirma siempre con el código vigente local.</footer>
+<script>
+{
+// ---------- Ayudantes de dibujo (SVG 400×240) ----------
+const T=(x,y,s,c="t",a="middle")=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+const Ln=(x1,y1,x2,y2,c="s")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`;
+const R=(x,y,w,h,c="g")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
+const P=(d,c="s")=>`<path d="${d}" class="${c}"/>`;
+// cota horizontal / vertical; h=true resalta en color
+const DH=(x1,x2,y,l,h=1,ly)=>{const c=h?"h":"d";return Ln(x1,y,x2,y,c)+Ln(x1,y-6,x1,y+6,c)+Ln(x2,y-6,x2,y+6,c)+T((x1+x2)/2,ly??y-8,l,h?"th":"t")};
+const DV=(x,y1,y2,l,h=1,side=1)=>{const c=h?"h":"d";return Ln(x,y1,x,y2,c)+Ln(x-6,y1,x+6,y1,c)+Ln(x-6,y2,x+6,y2,c)+T(x+side*8,(y1+y2)/2+5,l,h?"th":"t",side>0?"start":"end")};
+const ground=(y,x1=0,x2=400)=>R(x1,y,x2-x1,240-y,"gd")+Ln(x1,y,x2,y);
+const svg=(b,cap)=>`<svg viewBox="0 0 400 240" role="img" aria-label="${cap||"Diagrama"}">${b}</svg>`;
+
+// ---------- Plantillas ----------
+const F={
+stair(k){
+ let b=ground(215)+P("M20 215V180H95V145H170V110H245V75H385","g2");
+ b+=Ln(20,180,245,75,"d2");
+ if(k==="r")b+=DV(108,145,180,"7¾ pulg máx",1);
+ if(k==="d")b+=DV(108,145,180,"máx",1)+DV(183,110,145,"máx",1)+T(300,190,"diferencia ≤ ⅜ pulg","th");
+ if(k==="t")b+=DH(95,170,130,"10 pulg mín");
+ if(k==="w")b+=T(200,40,"Ancho libre 36 pulg mín","th");
+ if(k==="hd")b+=Ln(150,15,390,15)+DV(200,15,92,"6 pies 8 pulg mín",1);
+ if(k==="hr"||k==="n"){b+=Ln(20,135,245,30,"h");for(const x of[40,130,220])b+=Ln(x,180-(x-20)*105/225-(k==="hr"?0:0),x,135-(x-20)*105/225,"d");
+  b+=k==="hr"?DV(262,22,67,"",1)+T(300,55,"34–38 pulg","th"):T(290,195,"4+ contrahuellas: pasamanos","th")}
+ if(k==="tot")b+=DV(390,75,215,"",1)+T(330,150,"151 pulg","th")+T(330,168,"máx sin descanso","t");
+ return svg(b,"Escalera");
+},
+guard(k){
+ let b=ground(215)+R(40,160,320,12)+R(60,172,10,43)+R(330,172,10,43);
+ b+=R(40,72,320,8);for(let x=60;x<=340;x+=28)b+=Ln(x,80,x,160,"d");
+ if(k==="g30")b+=DV(375,172,215,"más de 30 pulg",1,-1)+T(200,60,"Se requiere baranda","th");
+ if(k==="h36")b+=DV(375,72,160,"36 pulg mín",1,-1);
+ if(k==="h42")b+=DV(375,72,160,"",1,-1)+Ln(40,118,360,118,"h")+T(200,62,"riel superior 42 ± 3 pulg · intermedio a la mitad","th")+R(40,148,320,12,"hb")+T(200,200,"rodapié 3½ pulg mín","th");
+ if(k==="s")b+=`<circle cx="102" cy="120" r="13" class="hb"/>`+T(102,60,"esfera de 4 pulg no pasa","th");
+ return svg(b,"Baranda");
+},
+window(k){
+ let b=R(20,20,360,190,"w")+ground(210)+R(140,40,120,95,"gl")+R(140,40,120,95,"s0");
+ if(k==="sill")b+=DV(290,135,210,"44 pulg máx",1);
+ if(k==="dims")b+=DH(140,260,160,"20 pulg mín ancho",1,180)+DV(275,40,135,"24 pulg mín",1);
+ if(k==="area")b+=T(200,92,"5.7 pies²","th")+T(200,112,"(5.0 a nivel del suelo)","t");
+ return svg(b,"Ventana de escape");
+},
+room(k){
+ let b=R(20,30,360,180,"w")+ground(210)+Ln(20,30,380,30);
+ b+=DV(200,30,210,"7 pies mín",1);return svg(b,"Altura de techo");
+},
+anchor(){
+ let b=ground(190)+R(20,160,360,14)+R(20,174,360,16,"gd");
+ for(const x of[50,200,350])b+=Ln(x,150,x,190,"h")+`<circle cx="${x}" cy="155" r="5" class="hf"/>`;
+ b+=DH(20,50,135,"≤ 12 pulg")+DH(50,200,135,"6 pies máx")+DH(200,350,135,"6 pies máx",0)+T(200,225,"Perno ½ pulg · empotrado 7 pulg","th");
+ return svg(b,"Pernos de anclaje");
+},
+footing(){
+ let b=ground(70)+R(170,40,60,140)+R(140,180,120,35);
+ b+=Ln(0,150,400,150,"dash")+T(20,145,"línea de congelamiento","t","start")+DV(290,70,215,"12 pulg mín",1);
+ return svg(b,"Cimentación");
+},
+grade(){
+ let b=R(20,30,80,150)+P("M100 150L360 180L360 240L100 240Z","gd")+Ln(100,150,360,180);
+ b+=Ln(100,150,360,150,"dash")+DH(100,360,215,"10 pies",0)+DV(375,150,180,"6 pulg",1,-1);
+ return svg(b,"Pendiente del terreno");
+},
+joist(k){
+ let b=R(20,90,360,70)+R(20,160,30,20,"gd")+R(350,160,30,20,"gd");
+ if(k==="hole")b+=`<circle cx="200" cy="125" r="11" class="hb"/>`+DV(225,114,136,"≤ ⅓ del peralte",1)+DV(150,90,114,"≥ 2 pulg",1,-1);
+ if(k==="notch")b+=R(60,140,30,20,"hb")+R(140,90,120,70,"no")+T(200,130,"tercio central: sin muescas","th")+T(75,80,"≤ ⅙","th");
+ return svg(b,"Viga de piso");
+},
+pitch(){
+ let b=P("M40 200L360 200L360 147Z","g")+DH(40,360,222,"12",0)+DV(372,147,200,"2",1)+T(170,160,"pendiente mín 2:12","th");
+ return svg(b,"Pendiente de techo");
+},
+trap(){
+ let b=P("M80 20V120A50 50 0 0 0 180 120V60H340","pipe")+P("M80 95V120A50 50 0 0 0 180 120V95","wat");
+ b+=DV(205,95,140,"sello 2–4 pulg",1);return svg(b,"Sifón");
+},
+slope(l){
+ let b=Ln(30,80,370,120,"pipe")+Ln(30,80,370,80,"dash")+DH(30,370,60,"1 pie",0)+DV(385,80,120,"",1)+T(385,150,l,"th","end");
+ return svg(b,"Pendiente de tubería");
+},
+toilet(k){
+ let b=R(10,10,380,20,"gd")+R(10,30,20,200,"gd")+`<ellipse cx="160" cy="90" rx="35" ry="45" class="g"/>`+R(130,30,60,22);
+ b+=DH(30,160,175,"15 pulg mín",k==="side")+DV(250,135,230,"21 pulg mín",k==="front");
+ return svg(b,"Inodoro");
+},
+shower(){
+ let b=R(100,20,200,200)+`<circle cx="200" cy="120" r="90" class="hb"/>`+T(200,125,"círculo de 30 pulg","th")+T(200,145,"900 pulg² mín","t");
+ return svg(b,"Ducha");
+},
+vdim(l,lbl,cap){
+ let b=ground(215)+R(150,60,100,155)+DV(270,215-l,215,lbl,1);
+ return svg(b,cap);
+},
+heater(){
+ let b=ground(215)+R(140,40,90,160)+P("M230 70H270V209","pipe")+DV(300,209,215,"",1)+T(290,190,"≤ 6 pulg","th","start");
+ return svg(b,"Válvula T&P");
+},
+garage(){
+ let b=ground(215)+R(160,120,80,95)+R(150,100,100,20,"gd")+Ln(150,147,260,147,"h")+DV(290,147,215,"18 pulg mín",1)+T(200,140,"llama","t");
+ return svg(b,"Calentador en garaje");
+},
+ventRoof(){
+ let b=P("M0 160L200 80L400 160","g2")+R(185,40,16,50,"pipe2")+DV(225,58,88,"6 pulg mín",1);
+ return svg(b,"Ventilación sobre techo");
+},
+ventWin(){
+ let b=R(20,30,360,180,"w")+R(250,80,80,70,"gl")+R(80,30,16,60,"pipe2")+DH(96,250,60,"4 pies mín",1)+T(200,200,"o 2 pies por encima de la ventana","t");
+ return svg(b,"Ventilación junto a ventana");
+},
+recept(k){
+ let b=R(10,20,380,180,"w")+ground(200);
+ for(const x of[40,200,360])b+=R(x-8,160,16,22,"hb");
+ if(k==="6")b+=DH(40,120,140,"6 pies")+DH(120,200,140,"6 pies")+T(200,60,"ningún punto a más de 6 pies","th");
+ if(k==="2")b+=R(60,40,80,120,"gl")+T(100,35,"espacio ≥ 2 pies → receptáculo","th","start");
+ return svg(b,"Receptáculos en pared");
+},
+counter(){
+ let b=R(10,20,380,200,"w")+R(10,150,380,70,"g");
+ for(const x of[40,200,360])b+=R(x-8,115,16,22,"hb");
+ b+=DH(40,120,100,"24 pulg")+DH(40,200,80,"48 pulg máx entre receptáculos",1,70);
+ return svg(b,"Encimera");
+},
+panel(){
+ let b=R(150,10,100,24)+R(150,34,100,160,"no")+DH(150,250,215,"30 pulg ancho")+DV(270,34,194,"36 pulg fondo",1)+T(200,26,"panel","t")+T(200,120,"espacio libre","t");
+ return svg(b,"Espacio de trabajo");
+},
+burial(k){
+ let b=ground(40);const d=[["RMC","6 pulg",70],["GFCI 20 A","12 pulg",100],["PVC","18 pulg",130],["UF directo","24 pulg",160]];
+ d.forEach(([n,v,y],i)=>{const x=60+i*90,h=(k===i);b+=`<circle cx="${x}" cy="${y}" r="9" class="${h?"hf":"g"}"/>`+DV(x+18,40,y-9,"",h)+T(x,y+28,n,"t")+T(x,y+46,v,h?"th":"t")});
+ return svg(b,"Profundidad de enterrado");
+},
+overhead(){
+ let b=ground(215)+R(20,100,70,115)+P("M10 100L55 60L100 100","g");
+ const d=[["peatones","10 pies",150,1],["entrada de auto","12 pies",240,1],["calle","18 pies",330,0]];
+ d.forEach(([n,v,x,i])=>{const h=n==="entrada de auto";const y=215-(parseInt(v)*9);b+=DV(x,y,215,v,h)+T(x,230,n,"t")});
+ b+=P("M55 60Q200 40 380 40","d");return svg(b,"Altura de acometida");
+},
+tub(){
+ let b=ground(215)+R(60,170,160,45)+R(60,20,240,150,"no")+DH(220,300,40,"3 pies",1)+DV(320,20,170,"8 pies",1)+T(180,100,"sin luminarias colgantes","th");
+ return svg(b,"Zona de tina");
+},
+chimney(){
+ let b=P("M0 200L200 100L400 200","g2")+R(250,40,40,100)+DV(310,40,125,"3 pies mín",1)+DH(200,330,225,"10 pies",0)+T(150,60,"2 pies más alta que","th")+T(150,78,"todo a 10 pies","th");
+ return svg(b,"Chimenea");
+},
+dryer(){
+ const rows=[["Largo máximo","35 pies",35],["Cada codo de 90°","−5 pies",5],["Cada codo de 45°","−2½ pies",2.5]];
+ let b="";rows.forEach(([n,v,w],i)=>{const y=40+i*60;b+=T(20,y,n,"t","start")+R(20,y+8,w*9,22,i?"g":"hb")+T(30+w*9,y+25,v,i?"t":"th","start")});
+ return svg(b,"Ducto de secadora");
+},
+fall(k){
+ let b=ground(215)+R(20,80,180,135)+DV(220,80,215,k==="10"?"10 pies (andamio)":"6 pies",1)+`<circle cx="170" cy="48" r="10" class="g"/>`+Ln(170,58,170,80)+T(310,40,"protección contra","th")+T(310,58,"caídas obligatoria","th");
+ return svg(b,"Altura de caída");
+},
+ladder(k){
+ let b=ground(215)+R(300,70,90,145)+Ln(225,215,290,25)+Ln(245,215,310,25,"s");
+ for(let i=1;i<8;i++){const t=i/8;b+=Ln(225+65*t,215-190*t,245+65*t,215-190*t,"d")}
+ if(k==="3")b+=DV(392,25,70,"3 pies",1,-1);
+ if(k==="4")b+=DH(225,300,228,"1",1,222)+DV(180,70,215,"4",1,-1);
+ return svg(b,"Escalera de mano");
+},
+trench(k){
+ let b=ground(70)+R(150,70,100,150,"w")+P("M40 70Q80 30 115 70Z","g");
+ if(k==="5")b+=DV(270,70,220,"5 pies",1)+T(330,45,"requiere protección","th");
+ if(k==="2")b+=DH(115,150,55,"2 pies mín",1);
+ if(k==="25")b+=Ln(175,215,215,70)+T(200,40,"salida cada 25 pies","th");
+ return svg(b,"Zanja");
+},
+markup(k){
+ let b="";const W=3.2;
+ const r=[["Costo",80,"$80,000"],["Ganancia",20,"$20,000"]];
+ b+=R(30,60,80*W,40,"g")+R(30+80*W,60,20*W,40,"hb")+T(30,50,"Precio $100,000","t","start")+T(30+40*W,86,"Costo $80,000","t")+T(30+90*W,125,"$20,000","th");
+ b+=T(30,170,k==="m"?"Margen = 20,000 ÷ 100,000 = 20%":"Markup = 20,000 ÷ 80,000 = 25%","th","start");
+ return svg(b,"Markup y margen");
+},
+price(){
+ let b=R(30,60,320,40,"g")+R(270,60,80,40,"hb")+T(30,50,"Precio $125,000","t","start")+T(150,86,"Costo $100,000 (80%)","t")+T(310,125,"20%","th")+T(30,175,"Precio = costo ÷ (1 − 0.20)","th","start");
+ return svg(b,"Precio con margen");
+},
+equation(){
+ let b=R(30,50,150,140,"g")+R(220,50,150,90,"no")+R(220,140,150,50,"hb")+T(105,125,"Activos","th")+T(295,100,"Pasivos","t")+T(295,170,"Capital","t")+T(200,125,"=","th");
+ return svg(b,"Ecuación contable");
+},
+seal(){return F.trap()}
+};
+
+// ---------- Qué dibujo usa cada pregunta ----------
+const MAP={
+"IRC-1":()=>F.stair("r"),"IRC-2":()=>F.stair("t"),"IRC-3":()=>F.stair("d"),"IRC-4":()=>F.stair("w"),"IRC-5":()=>F.stair("hd"),
+"IRC-6":()=>F.stair("hr"),"IRC-7":()=>F.stair("n"),"IRC-8":()=>F.stair("tot"),"IRC-9":()=>F.guard("g30"),"IRC-10":()=>F.guard("h36"),
+"IRC-11":()=>F.guard("s"),"IRC-12":()=>F.window("area"),"IRC-13":()=>F.window("sill"),"IRC-14":()=>F.window("dims"),"IRC-16":()=>F.room(),
+"IRC-23":()=>F.anchor(),"IRC-24":()=>F.footing(),"IRC-25":()=>F.grade(),"IRC-27":()=>F.vdim(110,"18 pulg mín","Viga sobre terreno"),
+"IRC-32":()=>F.joist("hole"),"IRC-33":()=>F.joist("notch"),"IRC-36":()=>F.pitch(),
+"IRP-1":()=>F.trap(),"IRP-2":()=>F.slope("¼ pulg por pie (≤ 2½ pulg)"),"IRP-3":()=>F.slope("⅛ pulg por pie (3 a 6 pulg)"),
+"IRP-7":()=>F.toilet("side"),"IRP-8":()=>F.toilet("front"),"IRP-9":()=>F.shower(),"IRP-15":()=>F.heater(),"IRP-18":()=>F.garage(),
+"IRP-22":()=>F.ventRoof(),"IRP-23":()=>F.ventWin(),
+"IRE-1":()=>F.recept("6"),"IRE-2":()=>F.recept("2"),"IRE-3":()=>F.counter(),"IRE-11":()=>F.panel(),"IRE-13":()=>F.burial(3),
+"IRE-14":()=>F.burial(0),"IRE-15":()=>F.overhead(),"IRE-24":()=>F.tub(),
+"IRM-1":()=>F.dryer(),"IRM-24":()=>F.chimney(),"IRM-18":()=>F.garage(),
+"OSHA-1":()=>F.fall("6"),"OSHA-2":()=>F.guard("h42"),"OSHA-4":()=>F.guard("h42"),"OSHA-9":()=>F.ladder("3"),"OSHA-10":()=>F.ladder("4"),
+"OSHA-12":()=>F.fall("10"),"OSHA-15":()=>F.trench("5"),"OSHA-16":()=>F.trench("25"),"OSHA-17":()=>F.trench("2"),
+"NEG-12":()=>F.equation(),"NEG-15":()=>F.price(),"NEG-16":()=>F.markup("m")
+};
+// IRM-18 es bandeja auxiliar, no garaje: quitarla
+delete MAP["IRM-18"];
+
+// ---------- Gráfica de comparación genérica ----------
+const FR={"¼":.25,"½":.5,"¾":.75,"⅛":.125,"⅜":.375,"⅝":.625,"⅞":.875};
+function val(o){
+ let s=o.replace(/(\d),(\d{3})/g,"$1$2").replace(/(\d)?([¼½¾⅛⅜⅝⅞])/g,(m,d,f)=>String((d?+d:0)+FR[f]));
+ const re=/(\d+(?:\.\d+)?)(?:\/(\d+))?\s*(pies?|pulg)?/g;let m=re.exec(s);if(!m)return NaN;
+ let v=m[2]?+m[1]/+m[2]:+m[1];
+ if(m[3]&&m[3].startsWith("pie")){v*=12;const n=re.exec(s);if(n&&n[3]==="pulg"&&n.index-m.index<14)v+=+n[1]}
+ return v;
+}
+const e=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function bars(x){
+ const v=x.o.map(val);if(v.some(isNaN)||new Set(v).size<4)return "";
+ const mx=Math.max(...v);
+ return `<div class="bars">${x.o.map((o,i)=>`<div class="br${i===x.a?" on":""}"><span>${"ABCD"[i]}</span><div><i style="width:${Math.max(4,v[i]/mx*100)}%"></i><em>${e(o)}</em></div></div>`).join("")}<p class="cap">Comparación de las opciones; la correcta en color</p></div>`;
+}
+window.FIG=function(x){
+ const f=MAP[x.id];if(f)return f();
+ return bars(x)||`<div class="key"><b>${"ABCD"[x.a]}</b><div><span>Respuesta clave</span><p>${e(x.o[x.a])}</p></div></div>`;
+};
+}
+
+</script>
 <script>
 {
 const CATS=[
@@ -382,6 +643,7 @@ function show(){
  $("opts").innerHTML=x.o.map((o,i)=>{let k="";if(reveal&&i===x.a)k="ok";else if(a===i&&i!==x.a)k="bad";
   return `<button class="op ${k}" data-i="${i}" ${reveal?"disabled":""}><b>${L[i]}</b><span>${esc(o)}</span></button>`}).join("");
  $("ex").hidden=!reveal;
+ $("fig").innerHTML=reveal&&window.FIG?window.FIG(x):"";
  $("exT").textContent=(S.mode==="prac"&&a!=null?(a===x.a?"¡Correcto! ":"Incorrecto. La respuesta es "+L[x.a]+". "):"")+x.ex;
  $("exR").textContent="Sección: "+x.ref;
  const i=v.indexOf(x);$("prev").disabled=i<=0;$("next").disabled=i>=v.length-1;
