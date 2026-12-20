@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de construcción</title>
-<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), cimentación, framing, techos, siding y soffit, plomería (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
+<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), cimentación, concreto y mampostería, framing, techos, siding y soffit, plomería, solar, energía, drywall, protección contra incendios (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffc20e">
 <link rel="icon" href="icon-192.png">
@@ -17,7 +17,7 @@
 --bg:light-dark(#f4f1ea,#121212);--pan:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1efe9);--mut:light-dark(#5d5a54,#a9a59c);
 --line:light-dark(#dcd7cc,#333);--y:#ffc20e;--blk:#141414;--bp:light-dark(#0b4f8a,#5aa7ec);
 --ok:light-dark(#0f7a3d,#3fcf7d);--okb:light-dark(#e2f5e9,#123222);--bad:light-dark(#b3261e,#ff7b72);--badb:light-dark(#fbe6e4,#3a1715);
---cIRC:#e07b00;--cIRP:#0b7fc7;--cIRE:#d4a000;--cIRM:#7a4fc9;--cOSHA:#d0342c;--cNEG:#0d7680;--cCIM:#8a6a43;--cFRM:#b5651d;--cTCH:#5b6770;--cEXT:#2e8b8b}
+--cIRC:#e07b00;--cIRP:#0b7fc7;--cIRE:#d4a000;--cIRM:#7a4fc9;--cOSHA:#d0342c;--cNEG:#0d7680;--cCIM:#8a6a43;--cFRM:#b5651d;--cTCH:#5b6770;--cEXT:#2e8b8b;--cMAS:#7d7d7d;--cSOL:#e0a800;--cENE:#3f9b5a;--cDRY:#9a8c7a;--cFIR:#c62828}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -125,7 +125,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
  <div class="top">
   <div>
    <h1>Simulador de construcción</h1>
-   <p class="sub">Código residencial IRC 2021: cimentación, framing, techos, exterior, plomería, electricidad, mecánica, OSHA y negocio</p>
+   <p class="sub">Todos los oficios según los códigos de EE. UU. (IRC, NEC, IECC, OSHA), en el orden de la obra</p>
   </div>
   <div class="score" aria-live="polite">
    <div><b id="sOk">0</b>correctas</div>
@@ -163,7 +163,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
  </section>
  </div></div>
 </main>
-<footer>Preguntas de estudio escritas a partir del International Residential Code 2021 (y NEC para electricidad), las normas OSHA 29 CFR 1926/1904 y reglas federales de negocio. Tu estado puede haber adoptado otra edición o enmiendas: confirma siempre con el código vigente local.</footer>
+<footer>Preguntas de estudio escritas a partir del International Residential Code 2021 (y NEC, IECC 2021, NFPA, ACI y ASTM según el oficio), las normas OSHA 29 CFR 1926/1904 y reglas federales de negocio. Tu estado puede haber adoptado otra edición o enmiendas: confirma siempre con el código vigente local.</footer>
 <script>
 {
 // ---------- Ayudantes de dibujo (SVG 400×240) ----------
@@ -353,6 +353,15 @@ seal(){return F.trap()}
 };
 
 Object.assign(F,{
+solar(k){
+ let b=R(20,30,360,180,"g")+Ln(20,30,380,30)+T(200,22,"cumbrera","t");
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++)b+=R(100+c*50,60+r*40,46,36,"gl");
+ b+=R(20,30,70,180,k==="p"?"hb":"no")+R(310,30,70,180,k==="p"?"hb":"no");
+ if(k==="p")b+=DH(20,90,120,"36 pulg",1);
+ if(k==="r")b+=DV(250,30,60,"18 pulg",1);
+ b+=T(200,232,k==="p"?"pasillos de 36 pulg del alero a la cumbrera":"separación de la cumbrera (≤ 33% del techo)","th");
+ return svg(b,"Paneles solares en el techo");
+},
 pitchP(r,l){const h=Math.max(8,Math.min(150,r/12*320));
  return svg(P(`M40 200L360 200L360 ${200-h}Z`,"g")+DH(40,360,222,"12",0)+DV(372,200-h,200,String(r).replace(".25","¼").replace("2.5","2½").replace("0¼","¼"),1)+T(150,120,l,"th"),"Pendiente de techo")},
 footProj(k){
@@ -421,7 +430,7 @@ const MAP={
 "IRM-1":()=>F.dryer(),"IRM-24":()=>F.chimney(),"IRM-18":()=>F.garage(),
 "OSHA-1":()=>F.fall("6"),"OSHA-2":()=>F.guard("h42"),"OSHA-4":()=>F.guard("h42"),"OSHA-9":()=>F.ladder("3"),"OSHA-10":()=>F.ladder("4"),
 "OSHA-12":()=>F.fall("10"),"OSHA-15":()=>F.trench("5"),"OSHA-16":()=>F.trench("25"),"OSHA-17":()=>F.trench("2"),
-"NEG-12":()=>F.equation(),
+"NEG-12":()=>F.equation(),"SOL-1":()=>F.solar("p"),"SOL-2":()=>F.solar("r"),"DRY-5":()=>F.vdim(150,"6 pies mín","Pared de ducha"),"MAS-10":()=>F.vdim(30,"4 pulg mín","Hearth"),
 "CIM-1":()=>F.footProj("t"),"CIM-2":()=>F.footProj("p"),"CIM-4":()=>F.wallAbove(),"CIM-5":()=>F.slab("s"),"CIM-6":()=>F.slab("b"),"CIM-7":()=>F.slab("v"),
 "CIM-9":()=>F.drain(),"CIM-13":()=>F.footing(),
 "FRM-2":()=>F.topPlate(),"FRM-14":()=>F.collar(),
@@ -457,14 +466,19 @@ window.FIG=function(x){
 <script>
 {
 const CATS=[
- {id:"IRC",name:"IRC · Edificación",c:"var(--cIRC)"},
+ {id:"IRC",name:"IRC · Edificación general",c:"var(--cIRC)"},
  {id:"CIM",name:"CIM · Cimentación",c:"var(--cCIM)"},
+ {id:"MAS",name:"MAS · Concreto y mampostería",c:"var(--cMAS)"},
  {id:"FRM",name:"FRM · Framing (estructura)",c:"var(--cFRM)"},
  {id:"TCH",name:"TCH · Techos (roofing)",c:"var(--cTCH)"},
  {id:"EXT",name:"EXT · Siding, soffit y exterior",c:"var(--cEXT)"},
  {id:"IRP",name:"IRP · Plomería",c:"var(--cIRP)"},
  {id:"IRE",name:"IRE · Electricidad",c:"var(--cIRE)"},
+ {id:"SOL",name:"SOL · Solar fotovoltaico",c:"var(--cSOL)"},
  {id:"IRM",name:"IRM · Mecánica y gas",c:"var(--cIRM)"},
+ {id:"ENE",name:"ENE · Energía y aislamiento",c:"var(--cENE)"},
+ {id:"DRY",name:"DRY · Drywall y acabados",c:"var(--cDRY)"},
+ {id:"FIR",name:"FIR · Protección contra incendios",c:"var(--cFIR)"},
  {id:"OSHA",name:"OSHA · Seguridad en obra",c:"var(--cOSHA)"},
  {id:"NEG",name:"NEG · Negocio y leyes",c:"var(--cNEG)"}
 ];
@@ -745,6 +759,71 @@ EXT:[
 ["Una pared exterior a menos de 5 pies del lindero de la propiedad requiere:",["Nada","Resistencia al fuego de 1 hora","Resistencia de 2 horas","Solo siding de vinilo"],1,"Tabla R302.1(1)","Paredes a menos de 5 pies del lindero requieren 1 hora de resistencia al fuego, con exposición por ambos lados."],
 ["Aleros (projections) a menos de 2 pies del lindero de la propiedad:",["Se permiten","No se permiten","Se permiten con soffit de vinilo","Se permiten si miden menos de 12 pulg"],1,"Tabla R302.1(1)","No se permiten proyecciones a menos de 2 pies del lindero. Entre 2 y 5 pies, el lado inferior debe ser de 1 hora."],
 ["Los dinteles (lintels) de acero sobre aberturas en chapa de ladrillo deben apoyarse al menos:",["2 pulg","4 pulg","6 pulg","8 pulg"],1,"R703.8.3","Los dinteles tienen al menos 4 pulg de apoyo en cada extremo."]
+],
+MAS:[
+["Tamaño nominal de un bloque de concreto (CMU) estándar:",["6 × 6 × 12 pulg","8 × 8 × 16 pulg","8 × 10 × 18 pulg","10 × 10 × 20 pulg"],1,"ASTM C90","El bloque estándar es 8 × 8 × 16 pulg nominal; mide 7⅝ × 7⅝ × 15⅝ pulg para dejar la junta de ⅜ pulg."],
+["Espesor estándar de una junta de mortero:",["¼ pulg","⅜ pulg","½ pulg","¾ pulg"],1,"TMS 602 / práctica","Las juntas de mortero normales miden ⅜ pulg."],
+["Tipo de mortero de mayor resistencia a compresión:",["Tipo O","Tipo N","Tipo S","Tipo M"],3,"ASTM C270","De mayor a menor resistencia: M, S, N, O (se recuerda con la palabra MaSoN wOrk)."],
+["El concreto alcanza su resistencia de diseño (f′c) y se prueba normalmente a los:",["3 días","7 días","28 días","90 días"],2,"ACI 318","La resistencia especificada se verifica con cilindros probados a los 28 días."],
+["Contenido de aire incluido para concreto expuesto a congelamiento:",["1 a 2%","3 a 4%","5 a 7%","10 a 12%"],2,"Tabla R402.2 (nota)","El concreto con aire incluido para intemperismo severo o moderado lleva entre 5% y 7% de aire."],
+["Una varilla #4 tiene un diámetro de:",["¼ pulg","⅜ pulg","½ pulg","4 pulg"],2,"ASTM A615","El número de la varilla indica octavos de pulgada: #4 = 4/8 = ½ pulg."],
+["Profundidad de una junta de control en una losa:",["⅛ del espesor","¼ del espesor","½ del espesor","Todo el espesor"],1,"ACI 302","La junta de control se corta a ¼ del espesor de la losa para que la grieta se forme ahí."],
+["Separación aproximada de juntas de control en una losa de 4 pulg:",["4 pies","8 a 12 pies","20 pies","30 pies"],1,"ACI 302 / ACI 224","Se recomiendan de 24 a 36 veces el espesor: en una losa de 4 pulg, entre 8 y 12 pies."],
+["Curado mínimo recomendado del concreto (mantener húmedo):",["1 día","3 días","7 días","28 días"],2,"ACI 308","Se mantiene húmedo al menos 7 días para concreto normal; más tiempo mejora la resistencia."],
+["Espesor mínimo del hogar (hearth) de una chimenea de mampostería:",["2 pulg","4 pulg","6 pulg","8 pulg"],1,"R1001.9","El hearth mide al menos 4 pulg de espesor; la extensión del hearth, al menos 2 pulg."],
+["Profundidad mínima de la cámara de fuego (firebox) de una chimenea:",["12 pulg","16 pulg","20 pulg","24 pulg"],2,"R1001.6","El firebox tiene al menos 20 pulg de profundidad (15 pulg en chimeneas Rumford)."],
+["Separación de la chimenea de mampostería a materiales combustibles (frente y lados):",["½ pulg","1 pulg","2 pulg","6 pulg"],2,"R1001.11","2 pulg al frente y a los lados; 4 pulg en la parte de atrás."],
+["Separación del exterior de una chimenea de mampostería ubicada fuera de la casa a combustibles:",["0 pulg","1 pulg","2 pulg","4 pulg"],1,"R1003.18","Chimenea interior: 2 pulg. Chimenea exterior (toda fuera de la casa): 1 pulg."]
+],
+SOL:[
+["Pasillos de acceso para bomberos en techos con paneles solares (casas):",["18 pulg","24 pulg","36 pulg","48 pulg"],2,"R324.6.1","Se requieren al menos dos pasillos de 36 pulg de ancho desde el alero hasta la cumbrera."],
+["Separación de los paneles a la cumbrera si cubren 33% o menos del techo (sin rociadores):",["12 pulg","18 pulg","36 pulg","48 pulg"],1,"R324.6.2","18 pulg a cada lado de la cumbrera; si cubren más de 33%, 36 pulg."],
+["Apagado rápido (rapid shutdown): voltaje fuera del arreglo después de activarlo:",["0 V","30 V en 30 segundos","80 V en 30 segundos","120 V en 10 segundos"],1,"NEC 690.12","Los conductores fuera del límite del arreglo bajan a 30 V o menos en 30 segundos; dentro, a 80 V o menos."],
+["Voltaje máximo de un sistema FV en una vivienda unifamiliar o bifamiliar:",["240 V","480 V","600 V","1,000 V"],2,"NEC 690.7","En viviendas de una y dos familias el voltaje máximo del sistema FV es 600 V."],
+["La corriente máxima de un circuito fuente FV se calcula con:",["Isc × 1.00","Isc × 1.25","Isc × 1.56","Isc × 2.00"],1,"NEC 690.8(A)","Corriente máxima = Isc × 1.25; el conductor además se dimensiona al 125% de ese valor (1.56 en total)."],
+["Regla del 120% para conectar un sistema FV al panel:",["Breaker principal + breaker FV ≤ 120% de la barra","Breaker FV ≤ 20% del principal siempre","Panel de 120 A mínimo","Inversor de 120 V"],0,"NEC 705.12(B)(3)(2)","La suma del breaker principal y el de la fuente FV no excede 120% de la capacidad de la barra; el breaker FV va al extremo opuesto del principal."],
+["Protección contra arco (AFCI) en circuitos FV de CD se requiere a partir de:",["30 V","50 V","80 V","600 V"],2,"NEC 690.11","Circuitos FV de CD de 80 V o más en o dentro de edificios requieren protección contra falla de arco."],
+["Los módulos y el sistema de montaje solar deben estar:",["Pintados","Listados y etiquetados (por ejemplo UL 61730 / UL 2703)","Solo atornillados","Sin conexión a tierra"],1,"R324.3 / NEC 690.4","Módulos, inversores y montajes deben estar listados y se instalan según su listado."],
+["Antes de instalar paneles en un techo existente se debe verificar:",["El color de las tejas","Que la estructura soporte la carga muerta adicional y el viento","Solo la orientación","Nada"],1,"R324.4","El techo debe diseñarse para soportar la carga de los paneles y las cargas de viento y nieve."]
+],
+ENE:[
+["Qué determina los valores mínimos de aislamiento de una casa:",["El tamaño de la casa","La zona climática","El tipo de techo","El presupuesto"],1,"N1101.7 / Tabla N1102.1.2","Los requisitos de aislamiento, ventanas y hermeticidad dependen de la zona climática del condado."],
+["Aislamiento mínimo de techo/ático en zonas climáticas 4 a 8 (IECC 2021):",["R-30","R-38","R-49","R-60"],3,"Tabla N1102.1.2","Zonas 4 a 8: R-60. Zonas 2 y 3: R-49. Zonas 0 y 1: R-30."],
+["Aislamiento mínimo de pared de madera en zona climática 3 (IECC 2021):",["R-13","R-20 o R-13 + R-5 continuo","R-30","R-11"],1,"Tabla N1102.1.2","Zona 3: R-20 en la cavidad o R-13 más R-5 de aislamiento continuo."],
+["Coeficiente máximo de ganancia solar (SHGC) de ventanas en zonas 2 y 3:",["0.25","0.40","0.55","Sin requisito"],0,"Tabla N1102.1.2","En zonas cálidas (0 a 3) el SHGC máximo es 0.25."],
+["Hermeticidad máxima en la prueba de blower door, zonas 3 a 8:",["3 ACH50","5 ACH50","7 ACH50","10 ACH50"],0,"N1102.4.1.2","Zonas 3 a 8: 3 cambios de aire por hora a 50 Pa. Zonas 0 a 2: 5 ACH50."],
+["La prueba de blower door se hace a una presión de:",["10 Pa","25 Pa","50 Pa","100 Pa"],2,"N1102.4.1.2","Se mide la fuga de aire de la casa a 50 pascales de diferencia de presión."],
+["Aislamiento mínimo de tuberías de agua caliente:",["R-1","R-3","R-6","R-8"],1,"N1103.5.3","Las tuberías de agua caliente indicadas se aíslan al menos R-3."],
+["Cada sistema de calefacción y enfriamiento necesita:",["Un termostato programable","Un termostato manual","Una alarma","Nada"],0,"N1103.1.1","Cada sistema de calefacción y enfriamiento principal lleva un termostato programable."],
+["Porcentaje de luminarias permanentes que deben ser de alta eficiencia (IECC 2021):",["50%","75%","90%","100%"],3,"N1104.1","Todas las luminarias instaladas permanentemente deben tener lámparas de alta eficacia."],
+["La puerta o tapa de acceso al ático debe:",["Quedar sin aislar","Aislarse al mismo nivel que el ático y sellarse","Ser de vidrio","Tener ventilación"],1,"N1102.2.4","El acceso se aísla al nivel del área que lo rodea y se sella contra fugas de aire."],
+["Luminarias empotradas en un techo aislado deben ser:",["Cualquiera","Tipo IC y herméticas (máx 2.0 cfm)","De 100 W","Fluorescentes"],1,"N1102.4.5","Clasificadas IC (contacto con aislamiento), selladas y con fuga máxima de 2.0 cfm."],
+["Certificado de aislamiento y eficiencia de la casa se coloca:",["En el ático","En o cerca del panel eléctrico","En la puerta del frente","No se requiere"],1,"N1101.14","Se fija un certificado permanente en o cerca del panel eléctrico con valores R, U de ventanas y equipos."],
+["En qué zonas se requiere retardador de vapor Clase I o II en el lado interior de paredes:",["Zonas 1 y 2","Zonas 3 y 4","Zonas 5 a 8 y Marina 4","Todas"],2,"R702.7","Se requiere en zonas 5, 6, 7, 8 y Marina 4, con excepciones."]
+],
+DRY:[
+["Separación máxima de tornillos de drywall en techos (paneles de ½ pulg):",["7 pulg","8 pulg","12 pulg","16 pulg"],2,"Tabla R702.3.5","Tornillos: 12 pulg en techos y 16 pulg en paredes. Clavos: 7 pulg en techos y 8 pulg en paredes."],
+["Separación máxima de clavos de drywall en paredes:",["6 pulg","7 pulg","8 pulg","12 pulg"],2,"Tabla R702.3.5","Con clavos: 8 pulg en paredes y 7 pulg en techos."],
+["Penetración mínima de un tornillo Tipo W de drywall en la madera:",["⅜ pulg","½ pulg","⅝ pulg","1 pulg"],2,"R702.3.5.1","Los tornillos Tipo W penetran al menos ⅝ pulg en el marco de madera."],
+["Espesor del drywall Tipo X resistente al fuego más común:",["⅜ pulg","½ pulg","⅝ pulg","¾ pulg"],2,"ASTM C1396","El Tipo X común es de ⅝ pulg (también se usa en el techo de garajes con habitación encima)."],
+["Altura mínima del acabado no absorbente en paredes de ducha:",["4 pies","5 pies","6 pies","7 pies"],2,"R307.2","Las paredes de duchas y tinas con regadera se terminan con material no absorbente hasta 6 pies sobre el piso."],
+["Base aprobada para azulejo en paredes de ducha:",["Drywall regular","Cemento, fibrocemento o gypsum con malla de vidrio","Drywall verde (greenboard) sobre barrera de vapor","Plywood"],1,"R702.4.2","Se usa backer de cemento, fibrocemento o gypsum con malla de vidrio; el greenboard no se usa en áreas con exposición directa al agua."],
+["Cobertura mínima de mortero (thinset) bajo azulejo en áreas húmedas:",["50%","80%","95%","100%"],2,"ANSI A108","Áreas secas: 80%. Áreas húmedas y exteriores: 95%."],
+["Nivel de acabado de drywall para paredes con luz rasante o pintura brillante:",["Nivel 2","Nivel 3","Nivel 4","Nivel 5"],3,"GA-214","El Nivel 5 lleva una capa delgada (skim coat) sobre toda la superficie."],
+["Índice máximo de propagación de llama de acabados interiores de pared y techo:",["25","75","200","450"],2,"R302.9.1","Índice de propagación de llama no mayor de 200 e índice de humo no mayor de 450."],
+["El aislamiento de espuma plástica dentro de la casa debe cubrirse con:",["Pintura","Barrera térmica, como drywall de ½ pulg","Plástico","Nada"],1,"R316.4","Se separa del interior con una barrera térmica de gypsum de ½ pulg o equivalente aprobado."]
+],
+FIR:[
+["Norma para rociadores automáticos en viviendas de una y dos familias:",["NFPA 13","NFPA 13D o la sección P2904 del IRC","NFPA 70","NFPA 101"],1,"R313 / P2904","Se diseñan según NFPA 13D o P2904. Muchos estados enmiendan este requisito, revisa tu código local."],
+["Temperatura de activación de un rociador residencial de temperatura ordinaria:",["100 a 125 °F","135 a 170 °F","175 a 225 °F","250 a 300 °F"],1,"P2904.3.1","Los rociadores de temperatura ordinaria se activan entre 135 y 170 °F."],
+["Duración mínima del suministro de agua para rociadores residenciales:",["5 minutos","7 minutos","10 minutos","30 minutos"],2,"P2904.5.2","10 minutos (7 minutos en ciertas viviendas de un piso de menos de 2,000 pies²)."],
+["Pared común entre townhouses con rociadores automáticos:",["½ hora","1 hora","2 horas","3 horas"],1,"R302.2.2","Con rociadores: pared común de 1 hora. Sin rociadores: 2 horas."],
+["Separación entre unidades de una casa bifamiliar (duplex) sin rociadores:",["½ hora","1 hora","2 horas","Ninguna"],1,"R302.3","1 hora de resistencia al fuego; ½ hora si el edificio tiene rociadores."],
+["Distancia mínima de una alarma de humo fotoeléctrica a un aparato de cocina:",["3 pies","6 pies","10 pies","20 pies"],1,"R314.3.3","Fotoeléctrica: 6 pies. Ionización con botón de silencio: 10 pies. Ionización sin silencio: 20 pies."],
+["Distancia mínima de una alarma de humo a la puerta de un baño con tina o ducha:",["1 pie","3 pies","6 pies","10 pies"],1,"R314.3","A no menos de 3 pies horizontales de la puerta, salvo que sea necesaria para cumplir otro requisito."],
+["Alimentación de las alarmas de humo en construcción nueva:",["Solo baterías","Conectadas al cableado de la casa con batería de respaldo e interconectadas","Solo enchufadas","Solares"],1,"R314.4 / R314.6","Van cableadas con batería de respaldo e interconectadas para que todas suenen juntas."],
+["Las penetraciones de tuberías y cables en paredes con clasificación de fuego deben:",["Dejarse abiertas","Sellarse con un sistema cortafuego (firestop) aprobado","Taparse con espuma común","Cubrirse con cinta"],1,"R302.4","Las penetraciones se protegen con un sistema de firestop listado para mantener la clasificación."],
+["Clase de extintor para fuego de equipos eléctricos energizados:",["Clase A","Clase B","Clase C","Clase K"],2,"NFPA 10","A: combustibles comunes. B: líquidos inflamables. C: eléctrico. K: aceites de cocina."]
 ]
 };
 const ALL=[];CATS.forEach(c=>BANK[c.id].forEach((r,i)=>ALL.push({id:c.id+"-"+(i+1),cat:c.id,n:i+1,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));
