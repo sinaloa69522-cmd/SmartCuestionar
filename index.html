@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de construcción</title>
-<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), plomería (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
+<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), cimentación, framing, techos, siding y soffit, plomería (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffc20e">
 <link rel="icon" href="icon-192.png">
@@ -17,7 +17,7 @@
 --bg:light-dark(#f4f1ea,#121212);--pan:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1efe9);--mut:light-dark(#5d5a54,#a9a59c);
 --line:light-dark(#dcd7cc,#333);--y:#ffc20e;--blk:#141414;--bp:light-dark(#0b4f8a,#5aa7ec);
 --ok:light-dark(#0f7a3d,#3fcf7d);--okb:light-dark(#e2f5e9,#123222);--bad:light-dark(#b3261e,#ff7b72);--badb:light-dark(#fbe6e4,#3a1715);
---cIRC:#e07b00;--cIRP:#0b7fc7;--cIRE:#d4a000;--cIRM:#7a4fc9;--cOSHA:#d0342c;--cNEG:#0d7680}
+--cIRC:#e07b00;--cIRP:#0b7fc7;--cIRE:#d4a000;--cIRM:#7a4fc9;--cOSHA:#d0342c;--cNEG:#0d7680;--cCIM:#8a6a43;--cFRM:#b5651d;--cTCH:#5b6770;--cEXT:#2e8b8b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -84,6 +84,7 @@ body.lock{overflow:hidden}
 #fig .no{fill:rgba(228,87,46,.12);stroke:#e4572e;stroke-width:1.5;stroke-dasharray:6 4}
 #fig .hb{fill:rgba(228,87,46,.25);stroke:#e4572e;stroke-width:2.5}
 #fig .hf{fill:#e4572e}
+#fig .hl{fill:none;stroke:#e4572e;stroke-width:3}
 #fig .h{stroke:#e4572e;stroke-width:2.5}
 #fig .d{stroke:var(--mut);stroke-width:1.5}
 #fig .d2{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}
@@ -124,7 +125,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
  <div class="top">
   <div>
    <h1>Simulador de construcción</h1>
-   <p class="sub">Código residencial IRC 2021, seguridad OSHA y negocio, en orden por categoría</p>
+   <p class="sub">Código residencial IRC 2021: cimentación, framing, techos, exterior, plomería, electricidad, mecánica, OSHA y negocio</p>
   </div>
   <div class="score" aria-live="polite">
    <div><b id="sOk">0</b>correctas</div>
@@ -351,6 +352,60 @@ equation(){
 seal(){return F.trap()}
 };
 
+Object.assign(F,{
+pitchP(r,l){const h=Math.max(8,Math.min(150,r/12*320));
+ return svg(P(`M40 200L360 200L360 ${200-h}Z`,"g")+DH(40,360,222,"12",0)+DV(372,200-h,200,String(r).replace(".25","¼").replace("2.5","2½").replace("0¼","¼"),1)+T(150,120,l,"th"),"Pendiente de techo")},
+footProj(k){
+ let b=ground(70)+R(170,30,60,150)+R(130,180,140,40);
+ if(k==="t")b+=DV(290,180,220,"6 pulg mín",1);
+ if(k==="p")b+=DH(130,170,165,"≥ 2 pulg",1)+T(200,238,"y no más que el espesor","t");
+ return svg(b,"Zapata");
+},
+wallAbove(){
+ let b=ground(150)+R(170,60,60,180)+R(120,40,160,20,"g")+DV(250,60,150,"6 pulg mín",1)+T(330,140,"(4 pulg con ladrillo)","t");
+ return svg(b,"Muro sobre terreno");
+},
+slab(k){
+ let b=R(0,170,400,70,"gd")+R(0,130,400,40,"w")+Ln(0,128,400,128,"dash")+R(0,80,400,48,"g");
+ b+=DV(380,80,128,"",k==="s")+T(370,108,"losa 3½ pulg mín",k==="s"?"th":"t","end");
+ b+=DV(380,130,170,"",k==="b")+T(370,155,"base 4 pulg",k==="b"?"th":"t","end");
+ b+=T(20,122,"polietileno 6 mil",k==="v"?"th":"t","start");
+ return svg(b,"Losa sobre terreno");
+},
+drain(){
+ let b=ground(40)+R(180,20,40,160)+R(150,180,100,30)+P("M250 120H310V210H250Z","no")+`<circle cx="275" cy="195" r="10" class="pipe2"/>`;
+ b+=DH(250,310,112,"1 pie",1)+DV(330,120,180,"6 pulg",1)+T(110,120,"grava + filtro","t");
+ return svg(b,"Drenaje de cimentación");
+},
+topPlate(){
+ let b=R(20,60,360,14)+R(20,74,360,14)+Ln(150,60,150,74,"h")+Ln(250,74,250,88,"h");
+ for(let x=30;x<380;x+=40)b+=R(x,88,10,120,"g");
+ b+=DH(150,250,45,"24 pulg mín",1);return svg(b,"Doble placa superior");
+},
+collar(){
+ let b=P("M30 200L200 40L370 200Z","s")+Ln(30,200,370,200)+Ln(155,82,245,82,"h")+Ln(30,148,370,148,"dash");
+ b+=T(300,70,"collar tie","th")+T(300,88,"tercio superior","th")+T(200,225,"1×4 mín · máx 4 pies al centro","t");return svg(b,"Collar ties");
+},
+ice(){
+ let b=P("M20 180L360 40","g2")+R(250,120,20,110)+P("M20 180L300 64","h")+Ln(270,40,270,230,"dash");
+ b+=DH(270,300,30,"24 pulg",1)+T(110,200,"barrera de hielo desde el alero","th")+T(270,236,"línea interior de la pared","t");
+ return svg(b,"Barrera de hielo");
+},
+drip(){
+ let b=R(40,90,260,18,"g")+R(300,90,20,120,"g")+P("M120 84H330V122H322","hl");
+ b+=DH(120,322,70,"2 pulg sobre la cubierta",1)+DV(345,108,122,"¼ pulg bajo la cubierta",1,1);return svg(b,"Drip edge");
+},
+veneer(k){
+ let b=ground(215)+R(60,50,40,165)+R(125,50,60,165,"hb");for(let y=60;y<215;y+=18)b+=Ln(125,y,185,y,"d");
+ if(k==="a")b+=DH(100,125,36,"1 pulg mín",1,28);
+ if(k==="w")b+=`<circle cx="160" cy="200" r="5" class="hf"/>`+`<circle cx="160" cy="200" r="5" class="hf"/>`+T(280,195,"weep cada 33 pulg","th")+T(280,213,"3/16 pulg mín","t");
+ b+=T(80,42,"pared","t")+T(155,238,"ladrillo","t");return svg(b,"Chapa de ladrillo");
+},
+lot(k){
+ let b=ground(215)+R(220,90,140,125)+P("M190 90L290 40L390 90","g")+Ln(60,20,60,215,"dash")+T(60,235,"lindero","t");
+ b+=DH(60,220,190,"menos de 5 pies: pared 1 hora",k==="w",180)+DH(60,190,110,"menos de 2 pies: sin alero",k==="e",100);return svg(b,"Separación al lindero");
+}
+});
 // ---------- Qué dibujo usa cada pregunta ----------
 const MAP={
 "IRC-1":()=>F.stair("r"),"IRC-2":()=>F.stair("t"),"IRC-3":()=>F.stair("d"),"IRC-4":()=>F.stair("w"),"IRC-5":()=>F.stair("hd"),
@@ -366,7 +421,13 @@ const MAP={
 "IRM-1":()=>F.dryer(),"IRM-24":()=>F.chimney(),"IRM-18":()=>F.garage(),
 "OSHA-1":()=>F.fall("6"),"OSHA-2":()=>F.guard("h42"),"OSHA-4":()=>F.guard("h42"),"OSHA-9":()=>F.ladder("3"),"OSHA-10":()=>F.ladder("4"),
 "OSHA-12":()=>F.fall("10"),"OSHA-15":()=>F.trench("5"),"OSHA-16":()=>F.trench("25"),"OSHA-17":()=>F.trench("2"),
-"NEG-12":()=>F.equation(),"NEG-15":()=>F.price(),"NEG-16":()=>F.markup("m")
+"NEG-12":()=>F.equation(),
+"CIM-1":()=>F.footProj("t"),"CIM-2":()=>F.footProj("p"),"CIM-4":()=>F.wallAbove(),"CIM-5":()=>F.slab("s"),"CIM-6":()=>F.slab("b"),"CIM-7":()=>F.slab("v"),
+"CIM-9":()=>F.drain(),"CIM-13":()=>F.footing(),
+"FRM-2":()=>F.topPlate(),"FRM-14":()=>F.collar(),
+"TCH-2":()=>F.ice(),"TCH-3":()=>F.drip(),"TCH-10":()=>F.pitchP(.25,"standing seam ¼:12"),"TCH-11":()=>F.pitchP(2.5,"teja 2½:12 mín"),
+"TCH-12":()=>F.pitchP(4,"shakes 4:12 mín"),"TCH-13":()=>F.pitchP(.25,"built-up ¼:12"),"TCH-17":()=>F.pitchP(1,"rollo mineral 1:12"),
+"EXT-7":()=>F.veneer("a"),"EXT-8":()=>F.veneer("w"),"EXT-11":()=>F.vdim(36,"4 pulg mín","Weep screed"),"EXT-15":()=>F.lot("w"),"EXT-16":()=>F.lot("e"),"NEG-15":()=>F.price(),"NEG-16":()=>F.markup("m")
 };
 // IRM-18 es bandeja auxiliar, no garaje: quitarla
 delete MAP["IRM-18"];
@@ -397,6 +458,10 @@ window.FIG=function(x){
 {
 const CATS=[
  {id:"IRC",name:"IRC · Edificación",c:"var(--cIRC)"},
+ {id:"CIM",name:"CIM · Cimentación",c:"var(--cCIM)"},
+ {id:"FRM",name:"FRM · Framing (estructura)",c:"var(--cFRM)"},
+ {id:"TCH",name:"TCH · Techos (roofing)",c:"var(--cTCH)"},
+ {id:"EXT",name:"EXT · Siding, soffit y exterior",c:"var(--cEXT)"},
  {id:"IRP",name:"IRP · Plomería",c:"var(--cIRP)"},
  {id:"IRE",name:"IRE · Electricidad",c:"var(--cIRE)"},
  {id:"IRM",name:"IRM · Mecánica y gas",c:"var(--cIRM)"},
@@ -600,6 +665,86 @@ NEG:[
 ["La regla RRP de la EPA sobre pintura con plomo aplica a viviendas construidas antes de:",["1960","1970","1978","1990"],2,"40 CFR 745","Renovaciones en viviendas y guarderías construidas antes de 1978 requieren empresa certificada y prácticas seguras."],
 ["Antes de iniciar una renovación bajo la regla RRP se entrega al dueño el folleto:",["Protect Your Family","Renovate Right","Lead Safe Homes","Ninguno"],1,"40 CFR 745.84","Se entrega el folleto Renovate Right de 7 a 60 días antes de empezar (o al inicio, con constancia)."],
 ["La ganancia bruta (gross profit) de una obra es:",["Ingresos − costos directos de la obra","Ingresos − todos los gastos e impuestos","Activos − pasivos","Ingresos + gastos"],0,"Contabilidad","Ingresos menos costos directos. Después se restan gastos generales (overhead) para llegar a la utilidad neta."]
+],
+CIM:[
+["Espesor mínimo de una zapata (footing) de concreto:",["4 pulg","6 pulg","8 pulg","12 pulg"],1,"R403.1.1","Las zapatas de concreto o mampostería deben tener al menos 6 pulg de espesor."],
+["Proyección de la zapata más allá del muro de cimentación:",["Mínimo 1 pulg, sin máximo","Mínimo 2 pulg y no mayor que el espesor de la zapata","Mínimo 4 pulg","Exactamente 6 pulg"],1,"R403.1.1","La zapata sobresale del muro al menos 2 pulg, pero no más que su propio espesor."],
+["Capacidad de carga del suelo que se presume para arcillas y limos (CL, ML, MH, CH) si no hay estudio:",["1,000 psf","1,500 psf","2,000 psf","3,000 psf"],1,"Tabla R401.4.1","Para arcillas y limos se presume 1,500 psf. Arena y grava: 2,000 psf. Roca sedimentaria: 4,000 psf."],
+["Altura mínima del muro de cimentación sobre el terreno terminado (sin chapa de ladrillo):",["2 pulg","4 pulg","6 pulg","8 pulg"],2,"R404.1.6","Al menos 6 pulg sobre el terreno terminado; 4 pulg donde se instala chapa de mampostería."],
+["Espesor mínimo de una losa de concreto sobre el terreno (slab on grade):",["2½ pulg","3½ pulg","4 pulg","6 pulg"],1,"R506.1","La losa de piso debe tener al menos 3½ pulg de espesor."],
+["Base mínima de arena o grava limpia bajo la losa:",["2 pulg","4 pulg","6 pulg","8 pulg"],1,"R506.2.2","Se coloca una base de 4 pulg de arena, grava o piedra triturada limpia y graduada (salvo suelos de arena o grava)."],
+["Barrera de vapor bajo la losa de concreto:",["Papel de construcción","Polietileno de 6 mil o equivalente","Fieltro No. 15","No se requiere"],1,"R506.2.3","Se coloca un retardador de vapor de polietileno de 6 mil con juntas traslapadas al menos 6 pulg."],
+["Relleno máximo bajo losa si es de tierra compactada (no arena ni grava):",["8 pulg","12 pulg","18 pulg","24 pulg"],0,"R506.2.1","Hasta 24 pulg de arena o grava limpia, pero solo 8 pulg de tierra, salvo que se compacte y apruebe."],
+["Drenaje de cimentación (drain tile) con grava: cuánto debe extenderse la grava:",["6 pulg más allá de la zapata","1 pie más allá del borde exterior y 6 pulg sobre la zapata","Solo debajo de la zapata","2 pies sobre la zapata"],1,"R405.1","La grava se extiende al menos 1 pie más allá del borde exterior de la zapata y 6 pulg por encima de ella, cubierta con filtro."],
+["Impermeabilización tipo dampproofing en muros de sótano se aplica:",["Solo en la parte enterrada más profunda","Desde la parte superior de la zapata hasta el nivel del terreno terminado","Solo sobre el terreno","En el interior del muro"],1,"R406.1","Los muros que encierran espacios bajo el nivel del terreno se protegen desde la zapata hasta el terreno terminado."],
+["Cuándo se requiere waterproofing en lugar de dampproofing en un sótano:",["Siempre","Donde hay nivel freático alto u otras condiciones severas de agua subterránea","Solo en climas fríos","Nunca"],1,"R406.2","En sitios con nivel freático alto, el muro requiere impermeabilización (waterproofing) completa."],
+["Recubrimiento mínimo de concreto para varilla en una zapata colada contra la tierra:",["1½ pulg","2 pulg","3 pulg","4 pulg"],2,"R404 / ACI 318","El concreto colado directamente contra la tierra lleva al menos 3 pulg de recubrimiento sobre el acero."],
+["Formas permitidas de proteger una cimentación contra el congelamiento:",["Solo con calefacción","Llevar la zapata bajo la línea de congelamiento, cimentación aislada (FPSF) o apoyo en roca","Pintar la zapata","No se requiere en ningún caso"],1,"R403.1.4.1","Se permite extender bajo la profundidad de congelamiento, usar cimentación superficial protegida contra heladas o apoyar en roca sólida."],
+["Las aberturas de ventilación de un crawl space deben estar a no más de ___ de cada esquina:",["1 pie","3 pies","5 pies","10 pies"],1,"R408.2","Debe haber una abertura de ventilación a no más de 3 pies de cada esquina del edificio."],
+["Pendiente de superficies impermeables (banquetas, patios) junto a la cimentación:",["1% alejándose","2% alejándose en los primeros 10 pies","5% hacia la casa","Planas"],1,"R401.3","Las superficies impermeables dentro de 10 pies del edificio caen al menos 2% alejándose de él."],
+["Separación de una zapata respecto a un talud descendente (descending slope):",["H/2, máx 15 pies","H/3, máx 40 pies","H/4, máx 10 pies","No se requiere"],1,"R403.1.7","La zapata se retira del talud H/3 (máx 40 pies). Desde un talud ascendente, el edificio se retira H/2 (máx 15 pies)."],
+["La madera de una cimentación permanente de madera (PWF) debe ser:",["Pino sin tratar","Tratada a presión para contacto con el suelo (uso en cimentación)","Madera laminada para interiores","Cualquier madera pintada"],1,"R402.1 / R404.2","Toda la madera y el plywood de una PWF debe estar tratada a presión y marcada para uso en cimentaciones."],
+["Resistencia mínima del concreto para losas de garaje en clima de intemperismo severo:",["2,500 psi","3,000 psi","3,500 psi","4,000 psi"],2,"Tabla R402.2","En intemperismo severo, losas de garaje y porches exteriores requieren 3,500 psi con aire incluido."]
+],
+FRM:[
+["Separación estándar de montantes (studs) en paredes de madera:",["12 o 18 pulg","16 o 24 pulg al centro","20 pulg al centro","30 pulg al centro"],1,"Tabla R602.3(5)","Los studs se colocan normalmente a 16 o 24 pulg al centro, según tamaño, altura y carga."],
+["Las juntas de la doble solera superior (double top plate) deben desfasarse al menos:",["12 pulg","16 pulg","24 pulg","48 pulg"],2,"R602.3.2","Las uniones de la placa superior y la inferior del doble top plate se separan al menos 24 pulg."],
+["Altura máxima sin arriostrar de un stud 2×4 en pared de carga:",["8 pies","10 pies","12 pies","14 pies"],1,"Tabla R602.3(5)","Un 2×4 de carga se limita a 10 pies de altura lateralmente sin soporte."],
+["Si una tubería corta más del 50% del ancho de la placa superior, se coloca:",["Nada","Un fleje de acero de 16 ga y 1½ pulg de ancho clavado a cada lado","Un bloque de madera","Pegamento de construcción"],1,"R602.6.1","Fleje de acero de al menos 0.054 pulg (16 ga) y 1½ pulg de ancho, con ocho clavos 10d a cada lado de la abertura."],
+["Fireblocking en espacios ocultos de paredes se requiere en pisos y techos y a intervalos de:",["5 pies","8 pies","10 pies","20 pies"],2,"R302.11","En espacios ocultos de paredes: a nivel de piso y techo y cada 10 pies horizontal y verticalmente."],
+["Material aceptado para fireblocking:",["Cartón","Madera de 2 pulg nominal, o gypsum de ½ pulg","Espuma de poliestireno","Tela"],1,"R302.11.1","Madera de 2 pulg nominal, dos capas de 1 pulg, panel estructural de 23/32 pulg, gypsum de ½ pulg o fibra mineral, entre otros."],
+["Draftstopping en entrepisos con espacio útil arriba y abajo divide áreas que no excedan:",["500 pies²","1,000 pies²","2,000 pies²","3,000 pies²"],1,"R302.12","El espacio oculto del entrepiso se divide en áreas de no más de 1,000 pies²."],
+["En una pared no portante, una abertura de hasta 8 pies puede tener como header:",["Un doble 2×12","Un solo 2×4 colocado plano","Una viga de acero","No se permite abertura"],1,"R602.7.4","En paredes no portantes se permite un 2×4 plano si la distancia al elemento de clavado paralelo superior es de 24 pulg o menos."],
+["Las vigas de piso bajo una pared portante paralela deben ser:",["Sencillas","Dobles (o con bloqueo adecuado)","Separadas 24 pulg","De metal"],1,"R502.4","Las paredes portantes paralelas a los joists se apoyan en joists dobles o en bloques/vigas de tamaño adecuado."],
+["Joists traslapados sobre un apoyo deben traslaparse al menos:",["1½ pulg","3 pulg","6 pulg","12 pulg"],1,"R502.6.1","Los joists que se unen sobre una viga o pared se traslapan al menos 3 pulg y se clavan entre sí."],
+["Se requiere bridging (crucetas o bloqueo) en joists mayores de 2×12 a intervalos de:",["4 pies","6 pies","8 pies","10 pies"],2,"R502.7.1","Joists de peralte mayor que 2×12 llevan arriostramiento lateral a intervalos no mayores de 8 pies."],
+["La tabla de cumbrera (ridge board) debe ser al menos:",["½ pulg de espesor","1 pulg nominal y tan alta como el corte del rafter","2 pulg y 4 pulg más alta","Igual que un stud"],1,"R802.3","Ridge board de al menos 1 pulg nominal de espesor y de peralte no menor que el corte del extremo del rafter."],
+["Los rafters de limatesa y limahoya (hip y valley) deben tener al menos:",["1 pulg nominal","2 pulg nominal de espesor","3 pulg nominal","4 pulg nominal"],1,"R802.3","Los hip y valley rafters son de al menos 2 pulg nominal y tan altos como el corte de los rafters que llegan a ellos."],
+["Las collar ties (amarres de cumbrera) se colocan:",["En el tercio inferior, cada 8 pies","En el tercio superior del ático, de al menos 1×4, a no más de 4 pies","En el centro, cada 2 pies","No se requieren"],1,"R802.4.6","Collar ties o flejes de cumbrera de al menos 1×4 en el tercio superior, a no más de 4 pies al centro."],
+["La muesca en el extremo de un rafter (birdsmouth) no debe exceder:",["⅛ del peralte","¼ del peralte","⅓ del peralte","½ del peralte"],1,"R802.7.1","Las muescas en los extremos no deben exceder ¼ del peralte del miembro."],
+["Cortar o perforar una armadura (truss) prefabricada:",["Se permite hasta ⅓","Está prohibido sin aprobación de un profesional de diseño","Se permite en la cuerda inferior","Se permite si se refuerza con clavos"],1,"R802.10.4","Los trusses no se cortan, perforan ni alteran sin la aprobación de un profesional de diseño registrado."],
+["Clavado de paneles de pared (OSB o plywood) de ⅜ a ½ pulg:",["12 pulg en bordes y 24 pulg en el campo","6 pulg en bordes y 12 pulg en el campo","3 pulg en bordes y 6 pulg en el campo","4 pulg en todo"],1,"Tabla R602.3(1)","Clavos a 6 pulg en los bordes del panel y 12 pulg en los apoyos intermedios."],
+["El ledger de una terraza (deck) se fija a la casa con:",["Clavos 16d","Pernos o tornillos lag de ½ pulg (o sujetadores aprobados), nunca solo clavos","Pegamento","Tornillos para drywall"],1,"R507.9.1.3","Ledger con pernos pasantes o lag screws de ½ pulg según la tabla. No se permite fijarlo solo con clavos ni sobre chapa de ladrillo."],
+["Profundidad mínima de las zapatas de una terraza (deck):",["6 pulg","12 pulg bajo el terreno","24 pulg siempre","No requiere zapatas"],1,"R507.3.2","Al menos 12 pulg bajo terreno no alterado y bajo la línea de congelamiento, salvo excepciones de decks independientes."],
+["La madera estructural debe llevar:",["Pintura","Sello de grado de una agencia de inspección","Etiqueta del vendedor","Nada"],1,"R502.1.1 / R602.1","La madera aserrada se identifica con el sello de grado de una agencia de inspección aprobada."]
+],
+TCH:[
+["Underlayment aprobado bajo tejas asfálticas:",["Plástico de 2 mil","Fieltro ASTM D226 Tipo I o ASTM D4869 (o sintético listado)","Papel kraft","Cartón"],1,"R905.1.1","Underlayment de fieltro asfáltico ASTM D226 Tipo I, D4869 o sintético según ASTM D8257."],
+["La barrera contra hielo (ice barrier) se extiende desde el alero hasta al menos:",["12 pulg dentro de la pared exterior","24 pulg dentro de la línea interior de la pared exterior","36 pulg sobre el alero","6 pies sobre el alero"],1,"R905.1.2","En zonas con historial de diques de hielo, la barrera va del borde del alero hasta 24 pulg dentro de la línea de la pared exterior."],
+["El drip edge en techos de tejas asfálticas se requiere:",["Solo en el alero","En aleros y bordes de hastial (rake)","Solo en limahoyas","No se requiere"],1,"R905.2.8.5","Se requiere en aleros y rakes, traslapado 2 pulg, extendido ¼ pulg bajo la cubierta y 2 pulg sobre ella."],
+["Número mínimo de clavos por teja asfáltica tipo tira (strip shingle):",["2","3","4","6"],2,"R905.2.6","Al menos 4 clavos por teja (más en pendientes muy pronunciadas o según el fabricante)."],
+["Los clavos de tejas asfálticas deben penetrar la cubierta al menos:",["½ pulg","¾ pulg o atravesarla","1 pulg","1½ pulg"],1,"R905.2.5","Clavos galvanizados, de acero inoxidable, aluminio o cobre, calibre 12 y cabeza de ⅜ pulg, que penetren ¾ pulg o atraviesen la cubierta."],
+["La tapajuntas escalonada (step flashing) contra una pared mide al menos:",["2 × 2 pulg","4 × 4 pulg","6 × 6 pulg","8 × 8 pulg"],1,"R905.2.8.3","Cada pieza tiene al menos 4 pulg de alto y 4 pulg de ancho, una por cada hilera de tejas."],
+["Ancho mínimo del metal en una limahoya abierta (open valley) de tejas asfálticas:",["12 pulg","16 pulg","24 pulg","36 pulg"],2,"R905.2.8.2","El flashing metálico de limahoya abierta mide al menos 24 pulg de ancho."],
+["Se requiere un desviador (kickout flashing) donde:",["El techo termina en el alero","El alero del techo se encuentra con una pared lateral","Hay una claraboya","Hay una ventilación"],1,"R903.2.1","Donde el borde inferior de un techo se une a una pared, el kickout desvía el agua lejos de la pared."],
+["Se requiere un cricket detrás de una chimenea cuando su ancho es mayor de:",["24 pulg","30 pulg","36 pulg","48 pulg"],1,"R903.2.2","Chimeneas de más de 30 pulg de ancho perpendicular a la pendiente necesitan cricket o saddle."],
+["Pendiente mínima de un techo de metal de junta alzada (standing seam):",["¼:12","1:12","2:12","3:12"],0,"R905.10.2","Paneles de junta alzada: ¼:12. Paneles traslapados sin soldar: 3:12 (salvo sellador aprobado)."],
+["Pendiente mínima para teja de barro o concreto:",["2:12","2½:12","3:12","4:12"],1,"R905.3.2","Teja de barro o concreto: 2½:12 mínimo; entre 2½:12 y 4:12 lleva doble underlayment."],
+["Pendiente mínima para shakes de madera:",["2:12","3:12","4:12","6:12"],2,"R905.8.2","Wood shakes: 4:12. Wood shingles: 3:12."],
+["Pendiente mínima de un techo built-up (asfalto y grava):",["⅛:12","¼:12","½:12","1:12"],1,"R905.9.1","Los techos built-up requieren al menos ¼:12 (2%), excepto alquitrán de hulla con ⅛:12."],
+["Las tejas asfálticas se instalan sobre cubierta:",["Espaciada","Sólida","De malla","Cualquiera"],1,"R905.2.1","Las tejas asfálticas se clavan sobre una cubierta sólida (plywood u OSB)."],
+["Con la opción de ventilación 1/300, los ventiladores superiores se ubican a no más de ___ bajo la cumbrera:",["1 pie","3 pies","5 pies","6 pies"],1,"R806.2","Entre 40% y 50% del área de ventilación va en la parte superior, a no más de 3 pies bajo la cumbrera; el resto en el alero o soffit."],
+["Espacio de aire mínimo entre el aislamiento y la cubierta en las ventilas del alero:",["½ pulg","1 pulg","2 pulg","3 pulg"],1,"R806.3","Se deja al menos 1 pulg de espacio en la ventila; se usan baffles para que el aislamiento no la bloquee."],
+["Pendiente mínima de rollo de techo con superficie mineral (mineral-surfaced roll roofing):",["½:12","1:12","2:12","3:12"],1,"R905.5.2","El rollo con superficie mineral requiere al menos 1:12."]
+],
+EXT:[
+["Barrera resistente al agua (WRB) mínima detrás del siding:",["Ninguna","Una capa de fieltro No. 15 o equivalente (housewrap)","Plástico de 6 mil","Papel kraft"],1,"R703.2","Una capa de fieltro asfáltico No. 15 u otra barrera aprobada, instalada como capa continua."],
+["Traslapes del fieltro o WRB en la pared:",["Horizontal 1 pulg, vertical 2 pulg","Horizontal 2 pulg, vertical 6 pulg","Horizontal 6 pulg, vertical 12 pulg","Sin traslape"],1,"R703.2","La capa superior traslapa a la inferior al menos 2 pulg; las juntas verticales traslapan al menos 6 pulg."],
+["El flashing alrededor de puertas y ventanas:",["Es opcional","Es obligatorio, para dirigir el agua hacia el exterior","Solo en ventanas grandes","Solo en la parte de arriba"],1,"R703.4","Se requiere flashing en aberturas de puertas y ventanas y en otras penetraciones, aplicado en forma de tejado."],
+["Distancia mínima del siding de madera o fibrocemento al terreno:",["2 pulg","4 pulg","6 pulg","8 pulg"],2,"R317.1 / fabricante","Siding y marcos de madera no tratada a no menos de 6 pulg del terreno (2 pulg sobre losas y escalones)."],
+["Traslape mínimo del siding de fibrocemento tipo tabla (lap siding):",["½ pulg","1 pulg","1¼ pulg","2 pulg"],2,"R703.10.2","El lap siding de fibrocemento se traslapa al menos 1¼ pulg."],
+["El siding de vinilo se clava:",["Apretado contra la pared","Dejando la cabeza del clavo un poco floja para que el vinilo se expanda","Con pegamento","Con grapas en el centro del panel"],1,"R703.11 / fabricante","El vinilo se mueve con la temperatura: se clava en el centro de las ranuras sin apretar, según el fabricante."],
+["Espacio de aire mínimo entre la chapa de ladrillo (brick veneer) y la pared:",["½ pulg","1 pulg","2 pulg","4 pulg"],1,"R703.8.4.2","Se deja un espacio de aire de al menos 1 pulg detrás de la chapa de mampostería."],
+["Agujeros de drenaje (weep holes) en chapa de ladrillo:",["Cada 12 pulg, ⅛ pulg","Cada 33 pulg máx, al menos 3/16 pulg de diámetro","Cada 48 pulg, ½ pulg","No se requieren"],1,"R703.8.6","Weep holes a no más de 33 pulg al centro, de al menos 3/16 pulg, justo sobre el flashing."],
+["Cada amarre (tie) de la chapa de ladrillo soporta como máximo:",["1.5 pies²","2.67 pies²","4 pies²","6 pies²"],1,"R703.8.4.1","Un amarre por cada 2.67 pies², con separación máxima de 24 pulg horizontal y vertical."],
+["El estuco (stucco) de 3 capas sobre malla metálica tiene un espesor total de:",["½ pulg","⅝ pulg","⅞ pulg","1¼ pulg"],2,"R703.7","Tres capas con espesor total de ⅞ pulg sobre malla metálica."],
+["El weep screed del estuco va al menos ___ sobre la tierra:",["2 pulg","4 pulg","6 pulg","8 pulg"],1,"R703.7.2.1","Al menos 4 pulg sobre la tierra o 2 pulg sobre superficies pavimentadas, en la línea de la solera."],
+["Barrera detrás del estuco sobre revestimiento de madera:",["Una capa de fieltro No. 15","Dos capas de papel Grado D (o equivalente)","Plástico de 6 mil","Ninguna"],1,"R703.7.3","Sobre revestimiento de madera se requieren dos capas de barrera Grado D o equivalente."],
+["Las ventilas del soffit sirven para:",["Decoración","Entrada de aire para ventilar el ático","Salida de humo","Drenar agua"],1,"R806.1 / R806.2","El soffit ventilado da entrada al aire que sale por la cumbrera; no debe bloquearse con aislamiento."],
+["Ventana operable en un segundo piso, con el alféizar a menos de 24 pulg del piso y a más de 72 pulg del terreno, necesita:",["Nada","Un dispositivo que limite la abertura o protección contra caídas","Vidrio templado","Mosquitero"],1,"R312.2.1","Se requiere limitador de apertura (no permite pasar una esfera de 4 pulg) o dispositivo de protección contra caídas."],
+["Una pared exterior a menos de 5 pies del lindero de la propiedad requiere:",["Nada","Resistencia al fuego de 1 hora","Resistencia de 2 horas","Solo siding de vinilo"],1,"Tabla R302.1(1)","Paredes a menos de 5 pies del lindero requieren 1 hora de resistencia al fuego, con exposición por ambos lados."],
+["Aleros (projections) a menos de 2 pies del lindero de la propiedad:",["Se permiten","No se permiten","Se permiten con soffit de vinilo","Se permiten si miden menos de 12 pulg"],1,"Tabla R302.1(1)","No se permiten proyecciones a menos de 2 pies del lindero. Entre 2 y 5 pies, el lado inferior debe ser de 1 hora."],
+["Los dinteles (lintels) de acero sobre aberturas en chapa de ladrillo deben apoyarse al menos:",["2 pulg","4 pulg","6 pulg","8 pulg"],1,"R703.8.3","Los dinteles tienen al menos 4 pulg de apoyo en cada extremo."]
 ]
 };
 const ALL=[];CATS.forEach(c=>BANK[c.id].forEach((r,i)=>ALL.push({id:c.id+"-"+(i+1),cat:c.id,n:i+1,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));
