@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulador de construcción</title>
+<title>SmartCuestionar</title>
 <meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), cimentación, concreto y mampostería, framing, techos, siding y soffit, plomería, solar, energía, drywall, protección contra incendios (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffc20e">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 header{background:var(--y);color:var(--blk);padding:14px max(16px,3vw) 0;border-bottom:6px solid var(--blk);
 background-image:repeating-linear-gradient(135deg,var(--blk) 0 14px,var(--y) 14px 28px);background-size:100% 10px;background-repeat:no-repeat;background-position:bottom}
 .top{display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;justify-content:space-between;padding-bottom:12px}
-h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800;font-stretch:118%}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:clamp(48px,6vw,64px);height:auto;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+h1{margin:0;font-size:clamp(28px,4.2vw,44px);line-height:1;font-weight:800;font-stretch:125%;letter-spacing:-.02em}
+.wm span{display:inline-block;margin-left:4px;padding:2px 10px 4px;background:#141414;color:#ffc20e;border-radius:8px;transform:skewX(-8deg)}
 .sub{margin:2px 0 0;font-size:14px}
 .score{display:flex;gap:16px;font-size:14px;font-weight:600}
 .score b{display:block;font-size:26px;font-weight:800;font-stretch:115%;line-height:1}
@@ -125,8 +128,9 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
 <header>
  <div class="top">
   <div>
-   <h1>Simulador de construcción</h1>
-   <p class="sub">Todos los oficios según los códigos de EE. UU. (IRC, NEC, IECC, OSHA), por categoría y en orden de obra</p>
+   <div class="brand"><svg class="mark" aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#141414"/><path d="M12 40a20 20 0 0 1 40 0z" fill="#ffc20e"/><rect x="28" y="16" width="8" height="10" rx="2" fill="#ffc20e"/><rect x="7" y="40" width="50" height="7" rx="3.5" fill="#ffc20e"/><path d="M22.5 31.5l6 5.5 13-12" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 53h48" stroke="#ffc20e" stroke-width="3" stroke-dasharray="6 4"/></svg>
+<div><h1 class="wm">Smart<span>Cuestionar</span></h1>
+   <p class="sub">Prepárate para tu licencia de construcción · Códigos de EE. UU.</p></div></div>
   </div>
   <div class="score" aria-live="polite">
    <div><b id="sOk">0</b>correctas</div>
