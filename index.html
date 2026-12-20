@@ -54,6 +54,7 @@ body.lock{overflow:hidden}
 @media(max-width:600px){#win{padding:0}#win .box{border-radius:0;min-height:100%}}
 .cat{position:sticky;top:0;z-index:1;background:var(--blk);color:#fff;padding:10px 16px;font-weight:800;font-stretch:112%;display:flex;justify-content:space-between;gap:8px;border-left:8px solid var(--c)}
 .cat span{font-weight:500;font-size:13px;color:#cfcac0}
+.subh{padding:8px 16px;background:light-dark(#efe8d8,#26231e);font-weight:800;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
 .it{display:grid;grid-template-columns:2.6em 1fr auto;gap:8px;width:100%;text-align:left;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer;align-items:start;font-size:15px;line-height:1.4}
 .it:hover{background:light-dark(#fbf6e6,#24221c)}
 .it[aria-current=true]{background:light-dark(#fff1c2,#3a3214);box-shadow:inset 4px 0 0 var(--y)}
@@ -125,7 +126,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
  <div class="top">
   <div>
    <h1>Simulador de construcción</h1>
-   <p class="sub">Todos los oficios según los códigos de EE. UU. (IRC, NEC, IECC, OSHA), en el orden de la obra</p>
+   <p class="sub">Todos los oficios según los códigos de EE. UU. (IRC, NEC, IECC, OSHA), por categoría y en orden de obra</p>
   </div>
   <div class="score" aria-live="polite">
    <div><b id="sOk">0</b>correctas</div>
@@ -466,18 +467,12 @@ window.FIG=function(x){
 <script>
 {
 const CATS=[
- {id:"IRC",name:"IRC · Edificación general",c:"var(--cIRC)"},
- {id:"CIM",name:"CIM · Cimentación",c:"var(--cCIM)"},
- {id:"MAS",name:"MAS · Concreto y mampostería",c:"var(--cMAS)"},
- {id:"FRM",name:"FRM · Framing (estructura)",c:"var(--cFRM)"},
- {id:"TCH",name:"TCH · Techos (roofing)",c:"var(--cTCH)"},
- {id:"EXT",name:"EXT · Siding, soffit y exterior",c:"var(--cEXT)"},
+ {id:"IRC",name:"IRC · Edificación (código residencial)",c:"var(--cIRC)"},
  {id:"IRP",name:"IRP · Plomería",c:"var(--cIRP)"},
  {id:"IRE",name:"IRE · Electricidad",c:"var(--cIRE)"},
  {id:"SOL",name:"SOL · Solar fotovoltaico",c:"var(--cSOL)"},
  {id:"IRM",name:"IRM · Mecánica y gas",c:"var(--cIRM)"},
  {id:"ENE",name:"ENE · Energía y aislamiento",c:"var(--cENE)"},
- {id:"DRY",name:"DRY · Drywall y acabados",c:"var(--cDRY)"},
  {id:"FIR",name:"FIR · Protección contra incendios",c:"var(--cFIR)"},
  {id:"OSHA",name:"OSHA · Seguridad en obra",c:"var(--cOSHA)"},
  {id:"NEG",name:"NEG · Negocio y leyes",c:"var(--cNEG)"}
@@ -826,7 +821,10 @@ FIR:[
 ["Clase de extintor para fuego de equipos eléctricos energizados:",["Clase A","Clase B","Clase C","Clase K"],2,"NFPA 10","A: combustibles comunes. B: líquidos inflamables. C: eléctrico. K: aceites de cocina."]
 ]
 };
-const ALL=[];CATS.forEach(c=>BANK[c.id].forEach((r,i)=>ALL.push({id:c.id+"-"+(i+1),cat:c.id,n:i+1,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));
+// Subtemas que van dentro de IRC, en orden de obra
+const SUBS={IRC:[["IRC","General"],["CIM","Cimentación"],["MAS","Concreto y mampostería"],["FRM","Framing"],["TCH","Techos (roofing)"],["EXT","Siding, soffit y exterior"],["DRY","Drywall y acabados"]]};
+const ALL=[],COUNT={};
+CATS.forEach(c=>{let n=0;(SUBS[c.id]||[[c.id,""]]).forEach(([src,sub])=>BANK[src].forEach((r,i)=>ALL.push({id:src+"-"+(i+1),cat:c.id,sub,n:++n,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));COUNT[c.id]=n});
 const $=i=>document.getElementById(i),L="ABCD";
 const KEY="simConstr1";
 let S={cat:"ALL",cur:ALL[0].id,mode:"study",ans:{},order:null,q:""};
@@ -842,7 +840,7 @@ function visible(){
  return list;
 }
 function tabs(){
- const items=[{id:"ALL",name:"Todas",n:ALL.length}].concat(CATS.map(c=>({id:c.id,name:c.id,n:BANK[c.id].length})));
+ const items=[{id:"ALL",name:"Todas",n:ALL.length}].concat(CATS.map(c=>({id:c.id,name:c.id,n:COUNT[c.id]})));
  $("tabs").innerHTML=items.map(t=>`<button class="tab" data-c="${t.id}" aria-pressed="${S.cat===t.id}">${t.name}<small>${t.n}</small></button>`).join("");
 }
 function list(){
@@ -854,8 +852,10 @@ function list(){
   if(g.id){const c=CATS.find(k=>k.id===g.id);const done=g.items.filter(x=>S.ans[x.id]!=null).length;
    html+=`<div class="cat" style="--c:${c.c}">${c.name}<span>${done}/${g.items.length} respondidas</span></div>`}
   else html+=`<div class="cat" style="--c:var(--y)">Orden mezclado<span>${v.length} preguntas</span></div>`;
+  let ls=null;
   html+=g.items.map(x=>{const a=S.ans[x.id];const st=a==null?"":a===x.a?"ok":"bad";
-   return `<button class="it" data-id="${x.id}" aria-current="${x.id===S.cur}"><span class="n">${x.cat}<br>${x.n}</span><span>${esc(x.q)}</span><span class="st ${st}"></span></button>`}).join("");
+   const sh=g.id&&x.sub&&x.sub!==ls?`<div class="subh">${esc(x.sub)}</div>`:"";ls=x.sub;
+   return sh+`<button class="it" data-id="${x.id}" aria-current="${x.id===S.cur}"><span class="n">${x.cat}<br>${x.n}</span><span>${esc(x.q)}</span><span class="st ${st}"></span></button>`}).join("");
  });
  $("list").innerHTML=html;
  const cur=$("list").querySelector('[aria-current=true]');if(cur)cur.scrollIntoView({block:"nearest"});
@@ -867,7 +867,7 @@ function show(){
  if(!x){$("qt").textContent="";$("opts").innerHTML="";$("ex").hidden=true;return}
  const c=CATS.find(k=>k.id===x.cat);
  $("chip").style.setProperty("--c",c.c);
- $("chip").querySelector("span").textContent=`${c.name} · Pregunta ${x.n} de ${BANK[x.cat].length}`;
+ $("chip").querySelector("span").textContent=`${c.name}${x.sub?" · "+x.sub:""} · Pregunta ${x.n} de ${COUNT[x.cat]}`;
  $("qt").textContent=x.q;
  const a=S.ans[x.id],reveal=S.mode==="study"||a!=null;
  $("opts").innerHTML=x.o.map((o,i)=>{let k="";if(reveal&&i===x.a)k="ok";else if(a===i&&i!==x.a)k="bad";
@@ -883,7 +883,7 @@ function score(){
  $("sOk").textContent=ok;$("sBad").textContent=ids.length-ok;$("sPct").textContent=ids.length?Math.round(ok*100/ids.length)+"%":"–";
 }
 function modeBtns(){$("mStudy").setAttribute("aria-pressed",S.mode==="study");$("mPrac").setAttribute("aria-pressed",S.mode==="prac")}
-function all(){tabs();modeBtns();$("q").value=S.q;show();list();score();save();window.claude?.hot?.snapshot?.(()=>S)}
+function all(){if(S.cat!=="ALL"&&!CATS.some(c=>c.id===S.cat))S.cat="ALL";tabs();modeBtns();$("q").value=S.q;show();list();score();save();window.claude?.hot?.snapshot?.(()=>S)}
 function move(d){const v=visible();const i=v.findIndex(x=>x.id===S.cur);const n=v[i+d];if(n){S.cur=n.id;all()}}
 function answer(i){const x=byId[S.cur];if(!x||S.mode==="study"||S.ans[x.id]!=null)return;S.ans[x.id]=i;all()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;S.cat=b.dataset.c;S.cur=(visible()[0]||{}).id;all()});
@@ -902,7 +902,7 @@ $("reset").addEventListener("click",()=>{S.ans={};all()});
 addEventListener("keydown",e=>{if($("win").hidden||e.target.tagName==="INPUT")return;if(e.key==="Escape"){closeWin();return}const k=e.key.toUpperCase();
  if(["1","2","3","4"].includes(k))answer(+k-1);else if("ABCD".includes(k)&&k.length===1)answer(L.indexOf(k));
  else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1)}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1)}});
-addEventListener("claude:export",e=>e.detail.setRows("#list",ALL.map(x=>({"Categoría":x.cat,"N.º":x.n,"Pregunta":x.q,"Opciones":x.o.map((o,i)=>L[i]+") "+o).join(" | "),"Respuesta":L[x.a]+") "+x.o[x.a],"Sección":x.ref,"Explicación":x.ex}))));
+addEventListener("claude:export",e=>e.detail.setRows("#list",ALL.map(x=>({"Categoría":x.cat+(x.sub?" · "+x.sub:""),"N.º":x.n,"Pregunta":x.q,"Opciones":x.o.map((o,i)=>L[i]+") "+o).join(" | "),"Respuesta":L[x.a]+") "+x.o[x.a],"Sección":x.ref,"Explicación":x.ex}))));
 
 let dp=null;const ib=$("install"),hp=$("help");
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
