@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SmartCuestionar</title>
-<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), cimentación, concreto y mampostería, framing, techos, siding y soffit, plomería, solar, energía, drywall, protección contra incendios (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
+<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), cimentación, concreto y mampostería, framing, techos, siding y soffit, plomería, solar, energía, drywall, protección contra incendios, mitigación (agua, moho, viento, radón, plomo y asbesto) (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffc20e">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 --bg:light-dark(#f4f1ea,#121212);--pan:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1efe9);--mut:light-dark(#5d5a54,#a9a59c);
 --line:light-dark(#dcd7cc,#333);--y:#ffc20e;--blk:#141414;--bp:light-dark(#0b4f8a,#5aa7ec);
 --ok:light-dark(#0f7a3d,#3fcf7d);--okb:light-dark(#e2f5e9,#123222);--bad:light-dark(#b3261e,#ff7b72);--badb:light-dark(#fbe6e4,#3a1715);
---cIRC:#e07b00;--cIRP:#0b7fc7;--cIRE:#d4a000;--cIRM:#7a4fc9;--cOSHA:#d0342c;--cNEG:#0d7680;--cCIM:#8a6a43;--cFRM:#b5651d;--cTCH:#5b6770;--cEXT:#2e8b8b;--cMAS:#7d7d7d;--cSOL:#e0a800;--cENE:#3f9b5a;--cDRY:#9a8c7a;--cFIR:#c62828}
+--cIRC:#e07b00;--cIRP:#0b7fc7;--cIRE:#d4a000;--cIRM:#7a4fc9;--cOSHA:#d0342c;--cNEG:#0d7680;--cCIM:#8a6a43;--cFRM:#b5651d;--cTCH:#5b6770;--cEXT:#2e8b8b;--cMAS:#7d7d7d;--cSOL:#e0a800;--cENE:#3f9b5a;--cDRY:#9a8c7a;--cFIR:#c62828;--cMIT:#1f6fb2}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -367,6 +367,21 @@ solar(k){
  b+=T(200,232,k==="p"?"pasillos de 36 pulg del alero a la cumbrera":"separación de la cumbrera (≤ 33% del techo)","th");
  return svg(b,"Paneles solares en el techo");
 },
+flood(){
+ let b=R(20,20,360,200,"w")+ground(220)+R(20,175,360,45,"gl")+Ln(20,175,380,175,"dash")+T(60,168,"agua","t","start")+R(20,20,360,108,"g")+Ln(20,128,380,128,"h");
+ b+=DV(360,128,175,"12 pulg o más",1,-1)+T(200,110,"corte (flood cut)","th")+T(200,200,"retirar drywall y aislamiento mojados","t");
+ return svg(b,"Corte de inundación");
+},
+radon(){
+ let b=ground(170)+R(60,150,240,20)+P("M60 150V70L180 20L300 70V150","s")+R(240,30,14,150,"pipe2")+R(232,95,30,26,"hb")+P("M110 185Q180 200 247 175","d2");
+ b+=T(300,108,"ventilador","th","start")+T(300,40,"salida sobre el techo","th","start")+T(140,215,"succión bajo la losa","t");
+ return svg(b,"Sistema de radón");
+},
+roofWall(){
+ const r=[["Toe nails",20],["Clips",45],["Single wrap",70],["Double wrap",100]];
+ let b="";r.forEach(([n,w],i)=>{const y=30+i*48;b+=T(20,y,n,"t","start")+R(20,y+8,w*3.2,22,i===3?"hb":"g")});
+ b+=T(380,225,"más resistente →","th","end");return svg(b,"Conexión techo-pared");
+},
 pitchP(r,l){const h=Math.max(8,Math.min(150,r/12*320));
  return svg(P(`M40 200L360 200L360 ${200-h}Z`,"g")+DH(40,360,222,"12",0)+DV(372,200-h,200,String(r).replace(".25","¼").replace("2.5","2½").replace("0¼","¼"),1)+T(150,120,l,"th"),"Pendiente de techo")},
 footProj(k){
@@ -435,7 +450,7 @@ const MAP={
 "IRM-1":()=>F.dryer(),"IRM-24":()=>F.chimney(),"IRM-18":()=>F.garage(),
 "OSHA-1":()=>F.fall("6"),"OSHA-2":()=>F.guard("h42"),"OSHA-4":()=>F.guard("h42"),"OSHA-9":()=>F.ladder("3"),"OSHA-10":()=>F.ladder("4"),
 "OSHA-12":()=>F.fall("10"),"OSHA-15":()=>F.trench("5"),"OSHA-16":()=>F.trench("25"),"OSHA-17":()=>F.trench("2"),
-"NEG-12":()=>F.equation(),"SOL-1":()=>F.solar("p"),"SOL-2":()=>F.solar("r"),"DRY-5":()=>F.vdim(150,"6 pies mín","Pared de ducha"),"MAS-10":()=>F.vdim(30,"4 pulg mín","Hearth"),
+"NEG-12":()=>F.equation(),"MITA-6":()=>F.flood(),"MITR-3":()=>F.radon(),"MITR-4":()=>F.radon(),"MITV-1":()=>F.roofWall(),"SOL-1":()=>F.solar("p"),"SOL-2":()=>F.solar("r"),"DRY-5":()=>F.vdim(150,"6 pies mín","Pared de ducha"),"MAS-10":()=>F.vdim(30,"4 pulg mín","Hearth"),
 "CIM-1":()=>F.footProj("t"),"CIM-2":()=>F.footProj("p"),"CIM-4":()=>F.wallAbove(),"CIM-5":()=>F.slab("s"),"CIM-6":()=>F.slab("b"),"CIM-7":()=>F.slab("v"),
 "CIM-9":()=>F.drain(),"CIM-13":()=>F.footing(),
 "FRM-2":()=>F.topPlate(),"FRM-14":()=>F.collar(),
@@ -478,6 +493,7 @@ const CATS=[
  {id:"IRM",name:"IRM · Mecánica y gas",c:"var(--cIRM)"},
  {id:"ENE",name:"ENE · Energía y aislamiento",c:"var(--cENE)"},
  {id:"FIR",name:"FIR · Protección contra incendios",c:"var(--cFIR)"},
+ {id:"MIT",name:"MIT · Mitigación",c:"var(--cMIT)"},
  {id:"OSHA",name:"OSHA · Seguridad en obra",c:"var(--cOSHA)"},
  {id:"NEG",name:"NEG · Negocio y leyes",c:"var(--cNEG)"}
 ];
@@ -929,10 +945,58 @@ FIR:[
 ["Con rociadores residenciales (P2904) se pueden omitir en:",["Cocinas","Closets de 24 pies² o menos y baños de 55 pies² o menos","Dormitorios","Salas"],1,"P2904.1.1","Se omiten en áticos, crawl spaces, closets pequeños, baños de 55 pies² o menos, garajes y porches."],
 ["Método para usar un extintor:",["PASS: jalar, apuntar a la base, apretar, barrer","Apuntar a las llamas altas","Echar agua primero","Agitar"],0,"NFPA 10 / capacitación","Pull, Aim (a la base), Squeeze, Sweep."],
 ["La puerta entre el garaje y la casa (IRC 2021) también debe:",["Tener mirilla","Cerrarse sola (dispositivo de cierre automático)","Ser de vidrio","Abrir hacia el garaje"],1,"R302.5.1","Además de ser sólida o de 20 minutos, lleva dispositivo de cierre automático o autocierre."]
+],
+MITA:[
+["Agua Categoría 1 según IICRC S500:",["Agua de drenaje","Agua limpia, por ejemplo de una línea de suministro rota","Agua de inundación de un río","Agua de inodoro con heces"],1,"IICRC S500","Categoría 1: limpia. Categoría 2: gris (lavadora, inodoro con orina). Categoría 3: negra (aguas negras, inundación exterior)."],
+["Agua de una inundación de río o del desbordamiento de aguas negras es Categoría:",["1","2","3","4"],2,"IICRC S500","Es Categoría 3 (agua negra): muy contaminada y con riesgo grave para la salud."],
+["La categoría del agua puede empeorar con:",["El tiempo, la temperatura y el contacto con contaminantes","El color de la pared","La hora del día","Nada, nunca cambia"],0,"IICRC S500","Agua limpia que se queda estancada se contamina y puede pasar a Categoría 2 o 3."],
+["La Clase 4 de daño por agua (IICRC) se refiere a:",["Poca agua y poca absorción","Materiales de baja porosidad muy mojados (madera dura, concreto, yeso) que requieren secado especializado","Solo alfombra","Agua en el techo"],1,"IICRC S500","Clase 1 a 3 aumentan en cantidad de agua y evaporación; Clase 4 son materiales que retienen agua profundamente."],
+["Drywall mojado con agua Categoría 3:",["Se seca en su lugar","Se retira y desecha","Se pinta encima","Se deja como está"],1,"IICRC S500","Materiales porosos contaminados con Categoría 3 se remueven; no se secan en sitio."],
+["El corte de inundación (flood cut) del drywall se hace normalmente:",["En el piso","Al menos 12 pulg sobre la línea de humedad o absorción","En el techo","A 2 pulg del piso"],1,"Práctica IICRC","Se corta por encima de donde el agua subió por capilaridad, típicamente 12 pulg o más sobre la marca."],
+["Instrumento que mide temperatura y humedad relativa del aire:",["Medidor de pines","Termohigrómetro","Amperímetro","Nivel láser"],1,"IICRC S500","El termohigrómetro mide temperatura y HR para calcular granos por libra (GPP)."],
+["Deshumidificador que funciona mejor a bajas temperaturas:",["Refrigerante convencional","Desecante","Ventilador de piso","Aire acondicionado"],1,"IICRC S500","El desecante absorbe humedad químicamente y rinde mejor en frío; el refrigerante LGR es común en condiciones normales."],
+["Guía de colocación de ventiladores (air movers) en paredes mojadas:",["Uno por cada 50 pies lineales","Uno por cada 10 a 16 pies lineales de pared","Uno por cuarto","Uno por casa"],1,"IICRC S500","Se recomienda un air mover por cada 10 a 16 pies lineales de pared afectada, más los que pidan piso y techo."],
+["El secado termina cuando los materiales llegan a:",["0% de humedad","El estándar de secado (la humedad normal de materiales similares no afectados)","50% de humedad","El día 3"],1,"IICRC S500","Se compara con un material igual no afectado (lectura de referencia o dry standard)."],
+["El moho puede empezar a crecer después de un daño por agua en:",["1 hora","24 a 48 horas","2 semanas","6 meses"],1,"EPA","Por eso hay que secar o retirar materiales mojados dentro de 24 a 48 horas."],
+["Según la EPA, área de moho que normalmente puede limpiar un dueño sin profesional:",["Menos de 10 pies²","Menos de 100 pies²","Menos de 500 pies²","Cualquier tamaño"],0,"EPA Mold Remediation Guide","Menos de 10 pies² (aprox. 3 × 3 pies); áreas mayores conviene que las atienda un profesional."],
+["Condición 3 de moho según IICRC S520:",["Ambiente normal","Contaminación por esporas sedimentadas","Crecimiento activo o visible de moho","Casa nueva"],2,"IICRC S520","Condición 1: normal. Condición 2: esporas asentadas. Condición 3: crecimiento real."],
+["En remediación de moho, la contención se mantiene con:",["Presión positiva","Presión negativa con depurador de aire HEPA","Ventanas abiertas","Ventilador de techo"],1,"IICRC S520","La presión negativa evita que las esporas salgan del área de trabajo."],
+["Protección respiratoria mínima para trabajos de moho:",["Ninguna","Respirador N95","Cubrebocas de tela","Gafas de sol"],1,"EPA","Mínimo un respirador N-95; en áreas grandes, media cara o cara completa con filtros P100."],
+["Humedad relativa interior recomendada para evitar moho:",["Menos de 60% (ideal 30 a 50%)","70 a 80%","90%","No importa"],0,"EPA","Mantener la HR bajo 60%, idealmente entre 30 y 50%."]
+],
+MITV:[
+["Conexión techo-pared más resistente al viento en una inspección de mitigación:",["Clavos en ángulo (toe nails)","Clips","Flejes sencillos (single wraps)","Flejes dobles (double wraps)"],3,"Formulario OIR-B1-1802 (Florida)","De menor a mayor: toe nails, clips, single wraps, double wraps."],
+["Forma de techo que mejor resiste huracanes:",["A dos aguas (gable)","A cuatro aguas (hip)","Plano con parapeto","Mansarda"],1,"OIR-B1-1802 / FEMA P-499","El techo hip tiene menos área expuesta al levantamiento y suele recibir descuento en el seguro."],
+["Barrera secundaria de agua (SWR) en un techo:",["Pintura","Cinta autoadherible sobre las juntas de la cubierta, o membrana completa","Más tejas","Canaletas"],1,"OIR-B1-1802 / FBC","Si el viento arranca las tejas, la SWR evita que entre agua por las juntas del plywood."],
+["Clavado de la cubierta del techo más resistente al levantamiento:",["Grapas","Clavos 6d a 6 y 12 pulg","Clavos 8d a 6 pulg en todo el panel","Clavos 4d"],2,"OIR-B1-1802 / FBC","Clavos 8d (mejor si son ring shank) a 6 pulg en bordes y campo dan más resistencia."],
+["La protección de aberturas (ventanas y puertas) contra huracanes se prueba con:",["ASTM C90","ASTM E1886/E1996 o Miami-Dade TAS 201/202/203","NFPA 13","ANSI Z87.1"],1,"FBC 1609 / ASCE 7","Ventanas de impacto y shutters deben pasar pruebas de impacto de proyectiles y presión cíclica."],
+["Región de escombros arrastrados por el viento (wind-borne debris region):",["Cualquier zona con lluvia","A menos de 1 milla de la costa con viento ≥ 130 mph, o donde el viento ≥ 140 mph","Solo en ciudades","A más de 10 millas de la costa"],1,"IRC R301.2.1.2 / ASCE 7","En esas zonas las aberturas vidriadas necesitan protección contra impacto."],
+["Las puertas de garaje en zonas de huracán deben:",["Ser de madera","Estar clasificadas para la presión de viento de diseño (y de impacto si aplica)","Ser de vidrio","Quedarse abiertas"],1,"R609 / FBC","La puerta de garaje es la abertura más grande: si falla, la presión interior puede levantar el techo."],
+["Vigencia de un formulario de inspección de mitigación de viento en Florida:",["1 año","3 años","5 años","10 años"],2,"OIR-B1-1802","El formulario de verificación de mitigación es válido hasta 5 años."],
+["Reforzar el hastial (gable end bracing) sirve para:",["Decoración","Evitar que la pared del hastial colapse hacia adentro o afuera con el viento","Ventilar","Aislar"],1,"FEMA P-804","Los hastiales sin arriostrar son un punto de falla común en huracanes."]
+],
+MITR:[
+["Nivel de acción de radón recomendado por la EPA:",["2 pCi/L","4 pCi/L","10 pCi/L","20 pCi/L"],1,"EPA","Con 4 pCi/L o más se recomienda mitigar; considerar mitigar entre 2 y 4."],
+["El radón es:",["Un moho","Un gas radiactivo natural que viene del uranio en el suelo","Un químico de la pintura","Gas natural de cocina"],1,"EPA","Es incoloro e inodoro; entra por grietas y aberturas de la cimentación."],
+["Método más común de mitigación de radón:",["Abrir ventanas","Despresurización activa bajo la losa (ASD)","Pintar el piso","Purificador de aire"],1,"EPA / ASTM E2121","Un ventilador succiona el gas debajo de la losa y lo expulsa por un tubo sobre el techo."],
+["Descarga del tubo de radón:",["A nivel del suelo junto a una ventana","Sobre el borde del techo, al menos 10 pies sobre el suelo y lejos de ventanas","Dentro del ático","En el garaje"],1,"ASTM E2121","Sobre el alero, a 10 pies o más del suelo y a 10 pies de aberturas (salvo 2 pies por encima)."],
+["El ventilador de un sistema de radón se instala:",["Dentro de un dormitorio","Fuera del espacio habitable: ático, garaje o exterior","En el sótano habitado","Bajo la losa"],1,"ASTM E2121","Así una fuga en el lado presurizado no mete radón a la casa."],
+["Construcción resistente al radón: capa bajo la losa:",["Tierra compactada","4 pulg de grava limpia más lámina de plástico y un tubo de ventilación","Arena mojada","Nada"],1,"IRC Apéndice F","Capa permeable al gas, barrera de polietileno, juntas selladas y tubo vertical hacia el techo."],
+["Prueba de radón después de mitigar:",["No se requiere","Al menos 24 horas después de encender el sistema y dentro de 30 días","Un año después","Antes de instalar"],1,"EPA / ANSI-AARST","Confirma que el nivel bajó; luego se repite periódicamente."],
+["Según la EPA, el radón es la principal causa de cáncer de pulmón en:",["Fumadores","No fumadores","Niños","Mascotas"],1,"EPA","Es la primera causa en no fumadores y la segunda en general."]
+],
+MITP:[
+["La regla RRP aplica a trabajos interiores que alteran más de ___ de pintura:",["1 pie²","6 pies²","20 pies²","100 pies²"],1,"40 CFR 745.83","Interior: más de 6 pies² por cuarto. Exterior: más de 20 pies². Reemplazo de ventanas siempre."],
+["Práctica prohibida bajo la regla RRP:",["Rociar agua","Quemar pintura con llama abierta o lijar con máquina sin aspiradora HEPA","Usar plástico","Barrer con trapo húmedo"],1,"40 CFR 745.85","También se prohíben pistolas de calor a 1,100 °F o más."],
+["La limpieza final de un trabajo RRP se verifica con:",["Una foto","La tarjeta de verificación de limpieza (cleaning verification card)","Una aspiradora","El olfato"],1,"40 CFR 745.85(b)","Se pasa un paño húmedo y se compara con la tarjeta; si no coincide, se vuelve a limpiar."],
+["Los registros de un trabajo RRP se guardan:",["6 meses","1 año","3 años","10 años"],2,"40 CFR 745.86","Se conservan 3 años después de terminar la renovación."],
+["Material con asbesto (ACM) se define como el que contiene más de:",["0.1%","1%","5%","10%"],1,"EPA NESHAP 40 CFR 61","Más de 1% de asbesto."],
+["Asbesto friable significa que:",["Está pintado","Se puede desmoronar o pulverizar con la presión de la mano","Está mojado","Es nuevo"],1,"EPA NESHAP","El friable suelta fibras con facilidad y es el más peligroso."],
+["Antes de demoler o renovar un edificio que podría tener asbesto se debe:",["Empezar de inmediato","Inspeccionarlo con un inspector acreditado","Mojarlo nada más","Pintarlo"],1,"EPA NESHAP / OSHA 1926.1101","Se identifica el asbesto antes de alterarlo; las viviendas unifamiliares pueden tener reglas distintas por estado."]
 ]
 };
 // Subtemas que van dentro de IRC, en orden de obra
-const SUBS={IRC:[["IRC","General"],["CIM","Cimentación"],["MAS","Concreto y mampostería"],["FRM","Framing"],["TCH","Techos (roofing)"],["EXT","Siding, soffit y exterior"],["DRY","Drywall y acabados"]]};
+const SUBS={IRC:[["IRC","General"],["CIM","Cimentación"],["MAS","Concreto y mampostería"],["FRM","Framing"],["TCH","Techos (roofing)"],["EXT","Siding, soffit y exterior"],["DRY","Drywall y acabados"]],MIT:[["MITA","Agua y moho"],["MITV","Viento y huracanes"],["MITR","Radón"],["MITP","Plomo y asbesto"]]};
 const ALL=[],COUNT={};
 CATS.forEach(c=>{let n=0;(SUBS[c.id]||[[c.id,""]]).forEach(([src,sub])=>BANK[src].forEach((r,i)=>ALL.push({id:src+"-"+(i+1),cat:c.id,sub,n:++n,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));COUNT[c.id]=n});
 const $=i=>document.getElementById(i),L="ABCD";
