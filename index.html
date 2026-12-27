@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SmartCuestionar</title>
-<meta name="claude:search" content="Simulador de estudio con preguntas de opción múltiple sobre códigos de construcción residencial: edificación (IRC), cimentación, concreto y mampostería, framing, techos, siding y soffit, plomería, solar, energía, drywall, protección contra incendios, mitigación (agua, moho, viento, radón, plomo y asbesto) (IRP), electricidad (IRE) y mecánica (IRM). La lista de preguntas está ordenada por categoría; al tocar una se abre una ventana con la respuesta, su gráfica, la explicación y la sección del código. Cada respuesta trae un diagrama o gráfica que la explica. Tiene modo estudio y modo práctica con puntuación, búsqueda y filtros. Estilo de obra: amarillo de seguridad, negro y azul de plano.">
+<meta name="claude:search" content="SmartCuestionar es un simulador de estudio para exámenes de licencia de construcción en EE. UU., con secciones residencial (IRC) y comercial (IBC, ADA, IPC, NEC, IMC, IECC, NFPA), más OSHA, mitigación y negocio. Al tocar una pregunta se abre una ventana con la respuesta, un diagrama y la sección del código. Tiene modo estudio y práctica con puntuación. Estilo de obra en amarillo y negro.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffc20e">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -33,6 +33,9 @@ h1{margin:0;font-size:clamp(28px,4.2vw,44px);line-height:1;font-weight:800;font-
 .score{display:flex;gap:16px;font-size:14px;font-weight:600}
 .score b{display:block;font-size:26px;font-weight:800;font-stretch:115%;line-height:1}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 20px}
+.tipo{display:inline-flex;margin:2px 0 6px;border:3px solid var(--blk);border-radius:10px;overflow:hidden;background:#fff8}
+.tipo button{min-height:48px;padding:0 22px;border:0;background:transparent;color:var(--blk);font-weight:800;font-size:17px;font-stretch:112%;cursor:pointer}
+.tipo button[aria-pressed=true]{background:var(--blk);color:var(--y)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 .tab{min-height:44px;padding:0 14px;border:2px solid var(--blk);background:#fff8;color:var(--blk);border-radius:6px;font-weight:700;cursor:pointer}
@@ -130,7 +133,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
   <div>
    <div class="brand"><svg class="mark" aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#141414"/><path d="M12 40a20 20 0 0 1 40 0z" fill="#ffc20e"/><rect x="28" y="16" width="8" height="10" rx="2" fill="#ffc20e"/><rect x="7" y="40" width="50" height="7" rx="3.5" fill="#ffc20e"/><path d="M22.5 31.5l6 5.5 13-12" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 53h48" stroke="#ffc20e" stroke-width="3" stroke-dasharray="6 4"/></svg>
 <div><h1 class="wm">Smart<span>Cuestionar</span></h1>
-   <p class="sub">Prepárate para tu licencia de construcción · Códigos de EE. UU.</p></div></div>
+   <p class="sub">Prepárate para tu licencia de construcción residencial y comercial · Códigos de EE. UU.</p></div></div>
   </div>
   <div class="score" aria-live="polite">
    <div><b id="sOk">0</b>correctas</div>
@@ -138,6 +141,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
    <div><b id="sPct">–</b>acierto</div>
   </div>
  </div>
+ <div class="tipo" role="group" aria-label="Tipo de construcción"><button id="tR" aria-pressed="true">Residencial</button><button id="tC" aria-pressed="false">Comercial</button></div>
  <div class="bar">
   <div class="tabs" id="tabs" role="group" aria-label="Categoría"></div>
   <input id="q" type="search" placeholder="Buscar pregunta…" aria-label="Buscar pregunta">
@@ -486,16 +490,23 @@ window.FIG=function(x){
 <script>
 {
 const CATS=[
- {id:"IRC",name:"IRC · Edificación (código residencial)",c:"var(--cIRC)"},
- {id:"IRP",name:"IRP · Plomería",c:"var(--cIRP)"},
- {id:"IRE",name:"IRE · Electricidad",c:"var(--cIRE)"},
- {id:"SOL",name:"SOL · Solar fotovoltaico",c:"var(--cSOL)"},
- {id:"IRM",name:"IRM · Mecánica y gas",c:"var(--cIRM)"},
- {id:"ENE",name:"ENE · Energía y aislamiento",c:"var(--cENE)"},
- {id:"FIR",name:"FIR · Protección contra incendios",c:"var(--cFIR)"},
- {id:"MIT",name:"MIT · Mitigación",c:"var(--cMIT)"},
- {id:"OSHA",name:"OSHA · Seguridad en obra",c:"var(--cOSHA)"},
- {id:"NEG",name:"NEG · Negocio y leyes",c:"var(--cNEG)"}
+ {id:"IRC",tab:"IRC",name:"IRC · Edificación (código residencial)",t:"R",c:"var(--cIRC)"},
+ {id:"IRP",tab:"IRP",name:"IRP · Plomería residencial",t:"R",c:"var(--cIRP)"},
+ {id:"IRE",tab:"IRE",name:"IRE · Electricidad residencial",t:"R",c:"var(--cIRE)"},
+ {id:"SOL",tab:"SOL",name:"SOL · Solar fotovoltaico",t:"R",c:"var(--cSOL)"},
+ {id:"IRM",tab:"IRM",name:"IRM · Mecánica y gas residencial",t:"R",c:"var(--cIRM)"},
+ {id:"ENE",tab:"ENE",name:"ENE · Energía y aislamiento",t:"R",c:"var(--cENE)"},
+ {id:"FIR",tab:"FIR",name:"FIR · Protección contra incendios",t:"R",c:"var(--cFIR)"},
+ {id:"IBC",tab:"IBC",name:"IBC · Edificación comercial",t:"C",c:"#e07b00"},
+ {id:"IPCC",tab:"IPC",name:"IPC · Plomería comercial",t:"C",c:"#0b7fc7"},
+ {id:"NEC",tab:"NEC",name:"NEC · Electricidad comercial",t:"C",c:"#d4a000"},
+ {id:"SOLC",tab:"SOL",name:"SOL · Solar comercial",t:"C",c:"#e0a800"},
+ {id:"IMCC",tab:"IMC",name:"IMC · Mecánica comercial",t:"C",c:"#7a4fc9"},
+ {id:"IECC",tab:"IECC",name:"IECC · Energía comercial",t:"C",c:"#3f9b5a"},
+ {id:"FIRC",tab:"FIR",name:"FIR · Incendios comercial (NFPA / IFC)",t:"C",c:"#c62828"},
+ {id:"MIT",tab:"MIT",name:"MIT · Mitigación",t:"B",c:"var(--cMIT)"},
+ {id:"OSHA",tab:"OSHA",name:"OSHA · Seguridad en obra",t:"B",c:"var(--cOSHA)"},
+ {id:"NEG",tab:"NEG",name:"NEG · Negocio y leyes",t:"B",c:"var(--cNEG)"}
 ];
 // [pregunta, [opciones], índice correcto, sección, explicación]
 const BANK={
@@ -993,28 +1004,171 @@ MITP:[
 ["¿Qué porcentaje de asbesto debe tener un material para considerarse material con asbesto (ACM)?",["0.1%","1%","5%","10%"],1,"EPA NESHAP 40 CFR 61","Más de 1% de asbesto."],
 ["¿Qué significa que el asbesto sea friable?",["Está pintado","Se puede desmoronar o pulverizar con la presión de la mano","Está mojado","Es nuevo"],1,"EPA NESHAP","El friable suelta fibras con facilidad y es el más peligroso."],
 ["¿Qué se debe hacer antes de demoler o renovar un edificio que podría tener asbesto?",["Empezar de inmediato","Inspeccionarlo con un inspector acreditado","Mojarlo nada más","Pintarlo"],1,"EPA NESHAP / OSHA 1926.1101","Se identifica el asbesto antes de alterarlo; las viviendas unifamiliares pueden tener reglas distintas por estado."]
+],
+IBCG:[
+["¿En qué grupo de ocupación se clasifica un restaurante con 50 o más ocupantes?",["A-1","A-2","B","M"],1,"IBC 303.3","A-2 es para comer y beber: restaurantes, bares y salones de banquetes."],
+["¿En qué grupo de ocupación se clasifica una oficina?",["A-3","B","E","M"],1,"IBC 304.1","Grupo B (Business): oficinas, bancos, clínicas ambulatorias y similares."],
+["¿En qué grupo de ocupación se clasifica una tienda de venta al público?",["B","M","S-1","F-1"],1,"IBC 309.1","Grupo M (Mercantile): tiendas, supermercados y venta al detalle."],
+["¿En qué grupo se clasifica un almacén de bodega con productos de riesgo moderado?",["S-1","S-2","F-1","H-2"],0,"IBC 311.2","S-1 es almacenamiento de riesgo moderado; S-2 es de bajo riesgo (materiales no combustibles)."],
+["¿Qué grupo de ocupación corresponde a un edificio de apartamentos?",["R-1","R-2","R-3","I-1"],1,"IBC 310.3","R-2 son residencias permanentes con más de dos unidades; R-1 son hoteles y moteles."],
+["¿Qué grupo de ocupación corresponde a una escuela de kínder a 12.º grado?",["A-3","B","E","I-4"],2,"IBC 305.1","Grupo E (Educational) para 6 o más personas, hasta 12.º grado."],
+["¿Qué grupo de ocupación corresponde a un hospital?",["I-1","I-2","I-3","B"],1,"IBC 308.3","I-2: atención médica 24 horas a personas que no pueden salir solas."],
+["Un salón de reuniones con menos de 50 ocupantes dentro de una oficina, ¿cómo se clasifica?",["A-3","B","E","M"],1,"IBC 303.1.1","Espacios de reunión con menos de 50 ocupantes se clasifican como Grupo B."],
+["¿Qué tipo de construcción es el más resistente al fuego?",["Tipo I","Tipo III","Tipo IV","Tipo V"],0,"IBC 602","Tipo I es de concreto o acero protegido; Tipo V (madera) es el menos resistente."],
+["¿Qué caracteriza a la construcción Tipo III?",["Todo de madera","Paredes exteriores no combustibles y estructura interior de cualquier material permitido","Solo acero","Solo concreto"],1,"IBC 602.3","Tipo III: muros exteriores no combustibles (o madera tratada ignífuga) y elementos interiores de cualquier material."],
+["¿Qué tipo de construcción corresponde a madera pesada (heavy timber) y madera masiva?",["Tipo II","Tipo III","Tipo IV","Tipo V"],2,"IBC 602.4","Tipo IV incluye IV-HT (heavy timber) e IV-A, IV-B, IV-C (madera masiva)."],
+["¿Qué diferencia a un muro cortafuego (fire wall) de una barrera de fuego (fire barrier)?",["Nada","El fire wall es estructuralmente independiente y va de la cimentación al techo","El fire wall es de vidrio","El fire barrier es exterior"],1,"IBC 706.2","El fire wall divide el edificio en edificios separados y se mantiene en pie aunque un lado colapse."],
+["¿Cuánto debe sobresalir el parapeto de un muro cortafuego sobre el techo?",["12 pulg","18 pulg","30 pulg","42 pulg"],2,"IBC 706.6.1","El parapeto sube al menos 30 pulg sobre el techo adyacente, salvo excepciones."],
+["¿Qué carga viva mínima se usa para el piso de una oficina?",["40 psf","50 psf","80 psf","100 psf"],1,"IBC Tabla 1607.1","Oficinas: 50 psf. Pasillos sobre el primer piso: 80 psf. Áreas de reunión con asientos móviles: 100 psf."],
+["¿Qué pendiente mínima necesita un techo comercial de membrana (low slope)?",["⅛:12","¼:12","1:12","2:12"],1,"IBC 1507.11 a 1507.13","Las membranas modificadas, de una capa y built-up requieren al menos ¼:12 (2%)."],
+["¿Qué se requiere además de los drenajes principales en un techo con parapetos?",["Nada","Drenajes secundarios o de rebose (overflow)","Más membrana","Canaletas interiores de PVC"],1,"IBC 1502.2 / IPC 1108","Se requieren drenajes de rebose o imbornales para que el agua no se acumule si se tapan los primarios."],
+["¿Qué trabajos requieren inspecciones especiales en un edificio comercial?",["Solo la pintura","Concreto, acero estructural, soldaduras, suelos y otros elementos indicados en el Capítulo 17","Solo plomería","Ninguno"],1,"IBC Capítulo 17","Un inspector especial certifica elementos críticos como concreto, acero, pernos y compactación."]
+],
+IBCE:[
+["¿Cuál es el factor de carga de ocupantes para áreas de oficina (business)?",["50 pies² brutos","100 pies² brutos","150 pies² brutos","200 pies² brutos"],2,"IBC Tabla 1004.5","Oficinas: 150 pies² brutos por persona (IBC 2018 en adelante)."],
+["¿Cuál es el factor de carga de ocupantes para un área de reunión con mesas y sillas (no concentrada)?",["5 pies² netos","7 pies² netos","15 pies² netos","30 pies² netos"],2,"IBC Tabla 1004.5","Mesas y sillas: 15 netos. Solo sillas (concentrada): 7 netos. De pie: 5 netos."],
+["¿Cuál es el factor de carga de ocupantes para un área de venta (mercantile)?",["30 pies² brutos","60 pies² brutos","100 pies² brutos","150 pies² brutos"],1,"IBC Tabla 1004.5","Áreas de venta: 60 pies² brutos por persona."],
+["¿Cuántas salidas se requieren en un piso con 501 a 1,000 ocupantes?",["1","2","3","4"],2,"IBC Tabla 1006.3.3","1 a 500: 2 salidas. 501 a 1,000: 3. Más de 1,000: 4."],
+["¿Qué separación mínima deben tener dos salidas en un edificio sin rociadores?",["⅓ de la diagonal","½ de la diagonal mayor del área","¼ de la diagonal","10 pies"],1,"IBC 1007.1.1","Sin rociadores: ½ de la diagonal mayor. Con rociadores: ⅓."],
+["¿Cuál es el ancho mínimo de un corredor que sirve a 50 o más ocupantes?",["36 pulg","44 pulg","48 pulg","72 pulg"],1,"IBC Tabla 1020.3","44 pulg en general; 36 pulg con menos de 50 ocupantes."],
+["¿Cuál es el largo máximo de un corredor sin salida (dead end) en un edificio de oficinas con rociadores?",["20 pies","35 pies","50 pies","75 pies"],2,"IBC 1020.5","20 pies en general; 50 pies en B, E, F, I-1, M, R-1, R-2, S y U con rociadores."],
+["¿Cuál es la distancia máxima de recorrido hasta una salida en una oficina con rociadores?",["200 pies","250 pies","300 pies","400 pies"],2,"IBC Tabla 1017.2","Grupo B con rociadores: 300 pies; sin rociadores: 200 pies."],
+["¿Cuál es el ancho libre mínimo de una puerta de salida y el ancho máximo de cada hoja?",["30 pulg y 42 pulg","32 pulg y 48 pulg","36 pulg y 48 pulg","34 pulg y 60 pulg"],1,"IBC 1010.1.1","32 pulg de ancho libre y hojas de no más de 48 pulg."],
+["¿A partir de cuántos ocupantes una puerta de salida debe abrir en la dirección de salida?",["10","30","50","100"],2,"IBC 1010.1.2.1","Con 50 o más ocupantes (o en áreas de alto riesgo) la puerta abre hacia afuera."],
+["¿Cuándo se requieren barras antipánico (panic hardware) en puertas de salida?",["Siempre","En grupos A y E con 50 o más ocupantes, entre otros","Solo en hospitales","Nunca"],1,"IBC 1010.2.9","Grupos A y E con 50+ ocupantes, Grupo H y cuartos eléctricos grandes."],
+["¿Cuál es la contrahuella máxima y la huella mínima de una escalera comercial?",["7¾ y 10 pulg","7 y 11 pulg","8 y 9 pulg","6 y 12 pulg"],1,"IBC 1011.5.2","Contrahuella entre 4 y 7 pulg; huella de al menos 11 pulg."],
+["¿Cuál es el ancho mínimo de una escalera de salida comercial que sirve a 50 o más ocupantes?",["36 pulg","44 pulg","48 pulg","56 pulg"],1,"IBC 1011.2","44 pulg; 36 pulg si sirve a menos de 50 ocupantes."],
+["¿Qué altura mínima tienen las barandas (guards) en edificios comerciales?",["36 pulg","38 pulg","42 pulg","48 pulg"],2,"IBC 1015.3","42 pulg en general (36 pulg dentro de unidades R-2 y R-3)."],
+["¿Qué resistencia al fuego necesita una escalera de salida cerrada que conecta 4 o más pisos?",["½ hora","1 hora","2 horas","3 horas"],2,"IBC 1023.2","2 horas si conecta 4 o más pisos; 1 hora si conecta menos de 4."],
+["¿Cuánta iluminación mínima se requiere en el camino de salida?",["0.1 pie-bujía","1 pie-bujía","5 pies-bujía","10 pies-bujía"],1,"IBC 1008.2.1","Al menos 1 pie-bujía medido en la superficie de paso."],
+["¿Cuánto tiempo debe durar la iluminación de emergencia del camino de salida?",["30 minutos","60 minutos","90 minutos","4 horas"],2,"IBC 1008.3.4","Las luces de emergencia funcionan al menos 90 minutos al fallar la energía."],
+["¿Qué altura mínima tienen las letras de un letrero de salida (EXIT)?",["4 pulg","6 pulg","8 pulg","12 pulg"],1,"IBC 1013.6.1","Letras de al menos 6 pulg de alto con trazo de ¾ pulg."]
+],
+ADA:[
+["¿Cuál es el ancho libre mínimo de una ruta accesible?",["32 pulg","36 pulg","44 pulg","48 pulg"],1,"ADA 403.5.1 / ICC A117.1","36 pulg continuo; se permite 32 pulg por un máximo de 24 pulg de largo."],
+["¿Cuál es la pendiente máxima de una rampa accesible?",["1:8","1:10","1:12","1:20"],2,"ADA 405.2","1:12 (8.33%). Más de 1:20 ya se considera rampa."],
+["¿Cuánto puede subir como máximo un tramo de rampa antes de un descanso?",["12 pulg","24 pulg","30 pulg","36 pulg"],2,"ADA 405.6","Cada tramo sube máximo 30 pulg; luego necesita un descanso."],
+["¿A partir de qué altura una rampa necesita pasamanos?",["3 pulg","6 pulg","12 pulg","Siempre"],1,"ADA 405.8","Rampas con elevación mayor de 6 pulg llevan pasamanos en ambos lados."],
+["¿Qué diámetro mínimo tiene el espacio de giro para silla de ruedas?",["48 pulg","54 pulg","60 pulg","72 pulg"],2,"ADA 304.3","Un círculo de 60 pulg o un espacio en forma de T dentro de un cuadrado de 60 pulg."],
+["¿A qué altura se instalan los herrajes de una puerta accesible?",["24 a 36 pulg","34 a 48 pulg","40 a 54 pulg","48 a 60 pulg"],1,"ADA 404.2.7","Entre 34 y 48 pulg sobre el piso, operables con una mano y sin torcer la muñeca."],
+["¿Cuál es la altura máxima de un umbral en una puerta accesible?",["¼ pulg","½ pulg","¾ pulg","1 pulg"],1,"ADA 404.2.5","½ pulg máximo; si mide más de ¼ pulg debe ser biselado."],
+["¿A qué altura van las barras de apoyo (grab bars) junto al inodoro?",["28 a 30 pulg","33 a 36 pulg","38 a 42 pulg","44 a 48 pulg"],1,"ADA 609.4","Entre 33 y 36 pulg sobre el piso, al borde superior."],
+["¿A qué distancia de la pared lateral va el centro de un inodoro accesible?",["12 a 14 pulg","16 a 18 pulg","20 a 22 pulg","24 pulg"],1,"ADA 604.2","El eje del inodoro queda entre 16 y 18 pulg de la pared lateral."],
+["¿Cuál es el rango de alcance frontal sin obstrucción?",["10 a 40 pulg","15 a 48 pulg","20 a 54 pulg","24 a 60 pulg"],1,"ADA 308.2.1","Controles y elementos operables entre 15 y 48 pulg sobre el piso."],
+["¿Qué espacio libre para rodillas se requiere bajo un lavamanos accesible?",["24 pulg de alto","27 pulg de alto","30 pulg de alto","34 pulg de alto"],1,"ADA 606.2 / 306","Al menos 27 pulg de alto; el borde del lavamanos queda a 34 pulg máximo."],
+["¿Cuánto puede sobresalir un objeto de la pared entre 27 y 80 pulg de altura en una ruta accesible?",["2 pulg","4 pulg","6 pulg","12 pulg"],1,"ADA 307.2","Máximo 4 pulg, para que las personas con bastón lo detecten."],
+["¿Cada cuántos espacios accesibles de estacionamiento uno debe ser para van?",["1 de cada 4","1 de cada 6","1 de cada 10","1 de cada 25"],1,"ADA 208.2.4","Al menos 1 de cada 6 espacios accesibles es para van."],
+["¿Qué ancho tiene un espacio para van accesible con pasillo de 60 pulg?",["96 pulg","108 pulg","132 pulg","144 pulg"],2,"ADA 502.2","132 pulg con pasillo de 60 pulg, o 96 pulg con pasillo de 96 pulg."],
+["¿A qué altura deben estar las superficies de comedor accesibles?",["24 a 30 pulg","28 a 34 pulg","32 a 38 pulg","36 a 42 pulg"],1,"ADA 902.3","Entre 28 y 34 pulg sobre el piso, con espacio para rodillas."]
+],
+IPCC:[
+["¿Con qué se calcula el número de aparatos sanitarios de un edificio comercial?",["El área del techo","La carga de ocupantes y la Tabla 2902.1","El número de pisos","El presupuesto"],1,"IPC 2902.1","El número mínimo de inodoros, lavamanos, bebederos y fregaderos depende de la ocupación y la carga de ocupantes."],
+["¿Hasta cuántos ocupantes en total se permite un solo baño para ambos sexos?",["10","15","50","100"],1,"IPC 2902.2","No se requieren baños separados con 15 ocupantes o menos (empleados y clientes)."],
+["¿Cuál es la distancia máxima de recorrido hasta los baños para empleados y clientes?",["100 pies","250 pies","500 pies","1,000 pies"],2,"IPC 2902.3.2","A no más de 500 pies y no más de un piso arriba o abajo."],
+["¿Qué se requiere en un restaurante para el agua con grasa de la cocina?",["Nada","Interceptor de grasa (grease interceptor)","Un sifón doble","Un tanque séptico"],1,"IPC 1003.3.1","Los establecimientos de comida instalan interceptores de grasa antes del drenaje sanitario."],
+["¿Qué dispositivo antirretorno se usa en una conexión de alto riesgo (contaminante)?",["Válvula check simple","Válvula de presión reducida (RPZ)","Rompedor de vacío atmosférico","Ninguno"],1,"IPC Tabla 608.1","Para alto riesgo se usa RPZ o air gap."],
+["¿A qué temperatura máxima se limita el agua de los lavamanos públicos?",["100 °F","110 °F","120 °F","140 °F"],1,"IPC 416.5","Los lavamanos públicos se limitan a 110 °F con una válvula mezcladora."],
+["¿Qué temperatura debe tener el agua de una estación lavaojos de emergencia?",["Fría, menos de 50 °F","Tibia, entre 60 y 100 °F","Caliente, 120 °F","Cualquiera"],1,"ANSI Z358.1 / IPC 411","El agua tibia (60 a 100 °F) permite lavar los ojos 15 minutos sin lesionar."],
+["¿Cómo se protege el sello de agua de un drenaje de piso que casi no recibe agua?",["Con tapa","Con un cebador de sifón (trap primer)","No se protege","Con cemento"],1,"IPC 1002.4","Se usa un trap primer o dispositivo aprobado para que el sifón no se seque."],
+["¿Cómo se conecta un lavaplatos comercial o una máquina de hielo al drenaje?",["Directo","Como desagüe indirecto con air gap o air break","Al techo","A la calle"],1,"IPC 802.1","Equipos de alimentos descargan indirectamente para evitar contaminación por contraflujo."],
+["¿Qué tamaño mínimo tiene un air gap en un desagüe indirecto?",["½ pulg","El doble del diámetro del tubo, no menos de 1 pulg","3 pulg siempre","6 pulg"],1,"IPC 802.3.1","El air gap mide el doble del diámetro efectivo del tubo, con mínimo de 1 pulg."],
+["¿Qué tipo de inodoro y asiento se instala en baños públicos?",["Taza redonda con asiento cerrado","Taza alargada con asiento de frente abierto","Cualquiera","Taza de piso"],1,"IPC 420.2 / 420.3","Los baños públicos usan tazas alargadas con asiento de frente abierto."],
+["¿Cuál es la descarga máxima de un mingitorio (urinal)?",["0.5 galón","1.0 galón","1.6 galones","3.5 galones"],1,"IPC Tabla 604.4","Mingitorios: 1.0 gal por descarga. Inodoros: 1.6 gal."],
+["¿Cuál es el caudal máximo de un lavamanos público?",["0.5 gpm","1.5 gpm","2.2 gpm","2.5 gpm"],0,"IPC Tabla 604.4","Los grifos de lavamanos públicos se limitan a 0.5 gpm."],
+["¿Qué se requiere en un taller de reparación de autos para el agua de los drenajes de piso?",["Nada","Interceptor de arena y aceite","Interceptor de grasa","Filtro de café"],1,"IPC 1003.4","Garajes de reparación y lavado de autos usan interceptores de arena y aceite."],
+["¿Qué tipo de fregadero se requiere normalmente en la mayoría de edificios comerciales para limpieza?",["Fregadero de cocina","Fregadero de servicio (mop sink)","Lavamanos","Ninguno"],1,"IPC Tabla 2902.1","La mayoría de ocupaciones requiere al menos un fregadero de servicio."]
+],
+NEC:[
+["¿Qué profundidad de espacio de trabajo se requiere frente a un panel de 480 V con partes vivas en un lado y tierra en el otro (Condición 2)?",["3 pies","3½ pies","4 pies","6 pies"],1,"NEC Tabla 110.26(A)(1)","151–600 V: Condición 1 = 3 pies, Condición 2 = 3½ pies, Condición 3 = 4 pies."],
+["¿Cuándo se requieren dos entradas al espacio de trabajo de un equipo eléctrico?",["Siempre","Equipo de 1,200 A o más y más de 6 pies de ancho","Solo en hospitales","Nunca"],1,"NEC 110.26(C)(2)","Equipos de 1,200 A o más y de más de 6 pies de ancho necesitan una entrada en cada extremo."],
+["¿Cómo se dimensiona la protección de un circuito con carga continua?",["100% de la carga","125% de la carga continua más 100% de la no continua","150% de la carga","80% de la carga"],1,"NEC 210.20(A)","Carga continua (3 horas o más) × 1.25 más la carga no continua."],
+["¿Qué caída de voltaje se recomienda como máximo en un circuito ramal?",["1%","3%","5%","10%"],1,"NEC 210.19 (nota informativa)","3% en el ramal y 5% en total entre alimentador y ramal."],
+["¿Qué porcentaje máximo de llenado tiene un conduit con más de dos conductores?",["31%","40%","53%","60%"],1,"NEC Capítulo 9, Tabla 1","1 conductor: 53%. 2 conductores: 31%. Más de 2: 40%."],
+["¿A qué distancia de la caja y cada cuánto se sujeta la tubería EMT?",["1 pie y 6 pies","3 pies y 10 pies","5 pies y 15 pies","2 pies y 8 pies"],1,"NEC 358.30","Dentro de 3 pies de cada caja y a intervalos de no más de 10 pies."],
+["¿Cuántos grados de curvas se permiten como máximo entre puntos de jalado en un conduit?",["180°","270°","360°","450°"],2,"NEC 358.26","La suma de las curvas entre cajas o puntos de jalado no puede pasar de 360°."],
+["¿Cuándo se requiere una junta de expansión en tubería de PVC?",["Nunca","Cuando la expansión esperada es de ¼ pulg o más","Solo bajo tierra","Cada 10 pies"],1,"NEC 352.44","Se instalan juntas de expansión si el cambio por temperatura es de ¼ pulg o más."],
+["¿Qué calibre mínimo de conductor de tierra de equipo (cobre) se usa con un breaker de 100 A?",["12 AWG","10 AWG","8 AWG","6 AWG"],2,"NEC Tabla 250.122","20 A: 12 AWG. 60 A: 10 AWG. 100 A: 8 AWG. 200 A: 6 AWG."],
+["¿Qué artículo del NEC cubre los sistemas de emergencia?",["Artículo 690","Artículo 700","Artículo 702","Artículo 517"],1,"NEC 700","700: emergencia. 701: reserva requerida legalmente. 702: reserva opcional."],
+["¿A qué distancia máxima de un equipo de HVAC en el techo debe haber un receptáculo?",["10 pies","25 pies","50 pies","75 pies"],1,"NEC 210.63","Un receptáculo de 125 V a no más de 25 pies del equipo, en el mismo nivel."],
+["¿Con qué color se identifica la fase alta (high leg) de un sistema delta de 4 hilos?",["Rojo","Naranja","Azul","Café"],1,"NEC 110.15","La fase alta (208 V a tierra) se marca en naranja."],
+["¿Qué etiqueta se requiere en equipos que pueden necesitar trabajo energizado?",["Etiqueta del fabricante","Advertencia de arco eléctrico (arc flash)","Ninguna","Etiqueta de precio"],1,"NEC 110.16","Equipos como paneles y tableros llevan advertencia de arco eléctrico en campo."],
+["¿Qué se debe marcar en el equipo de servicio de un edificio comercial?",["El color del edificio","La corriente de falla disponible y la fecha del cálculo","El nombre del inspector","Nada"],1,"NEC 110.24","Se marca la corriente de falla máxima disponible y la fecha en que se calculó."],
+["¿A qué porcentaje de la corriente nominal se ajusta la protección de sobrecarga de un motor con factor de servicio de 1.15?",["100%","115%","125%","150%"],2,"NEC 430.32","125% para factor de servicio 1.15 o mayor o elevación de temperatura de 40 °C o menos; 115% en los demás."],
+["¿Cómo se dimensionan los conductores del circuito ramal de un motor?",["100% de la corriente","125% de la corriente a plena carga de la tabla","150% siempre","Igual al breaker"],1,"NEC 430.22","Conductores al 125% de la corriente a plena carga de las tablas del NEC."],
+["¿Dónde se requiere GFCI en edificios comerciales?",["Solo en baños","Baños, cocinas, techos, exteriores, cerca de fregaderos y otros lugares","Solo en oficinas","En ningún lugar"],1,"NEC 210.8(B)","Incluye baños, cocinas, techos, exteriores, áreas mojadas y a 6 pies de fregaderos, entre otros."]
+],
+IMCC:[
+["¿Qué tipo de campana se requiere sobre aparatos de cocina comercial que producen grasa?",["Tipo II","Tipo I","Ventilador de techo","Ninguna"],1,"IMC 507.2","Tipo I para grasa y humo; Tipo II para calor y vapor sin grasa."],
+["¿Qué pendiente mínima tiene un ducto de grasa horizontal hacia la campana?",["⅛ pulg por pie","¼ pulg por pie","½ pulg por pie","Plano"],1,"IMC 506.3.7","¼ pulg por pie hacia la campana o depósito; 1 pulg por pie en tramos de más de 75 pies."],
+["¿De qué material mínimo es un ducto de grasa?",["Aluminio","Acero de calibre 16 o acero inoxidable calibre 18","Ducto flexible","PVC"],1,"IMC 506.3.1.1","Acero al carbón de 0.055 pulg (calibre 16) o inoxidable de 0.044 pulg (calibre 18), con juntas soldadas."],
+["¿Qué separación a combustibles necesita un ducto de grasa sin envolvente listada?",["3 pulg","6 pulg","18 pulg","36 pulg"],2,"IMC 506.3.6","18 pulg a combustibles (3 pulg a materiales de combustión limitada)."],
+["¿A qué altura mínima sobre el techo termina un escape de grasa?",["12 pulg","24 pulg","40 pulg","60 pulg"],2,"IMC 506.3.13","Al menos 40 pulg sobre la superficie del techo, a 10 pies de linderos y tomas de aire."],
+["¿Cuándo se requieren detectores de humo en el retorno de un sistema de aire?",["Siempre","Cuando el sistema mueve más de 2,000 cfm","Solo en hospitales","Nunca"],1,"IMC 606.2.1","Sistemas de más de 2,000 cfm llevan detector de humo en el retorno que apaga el equipo."],
+["¿Qué se instala donde un ducto atraviesa una barrera de fuego con clasificación?",["Nada","Compuerta cortafuego (fire damper)","Rejilla","Filtro"],1,"IMC 607","Se requieren fire dampers listados para mantener la clasificación de la barrera."],
+["¿Qué se requiere si un equipo mecánico está a menos de 10 pies del borde del techo?",["Nada","Baranda de 42 pulg u otra protección contra caídas","Pintura amarilla","Una cuerda"],1,"IMC 304.11","Equipos a menos de 10 pies de un borde con caída de más de 30 pulg requieren baranda de 42 pulg."],
+["¿Cuándo se requiere una escalera permanente para llegar a equipo en el techo?",["Siempre","Cuando el equipo está a más de 16 pies sobre el terreno","Solo en hospitales","Nunca"],1,"IMC 306.5","Si el equipo está a más de 16 pies de altura, se requiere un medio de acceso permanente."],
+["¿Qué dispositivo de seguridad requiere una caldera de vapor o agua caliente?",["Termostato solamente","Corte por bajo nivel de agua (low-water cutoff) y válvula de alivio","Ninguno","Ventilador"],1,"IMC 1006 / 1007","Las calderas llevan válvula de alivio de presión y corte por bajo nivel de agua."],
+["¿Con qué norma se calcula el aire exterior de ventilación en un edificio comercial?",["ACCA Manual J","IMC Tabla 403.3.1.1 / ASHRAE 62.1","NFPA 13","ADA"],1,"IMC 403","Se calcula por persona y por área según el tipo de espacio."],
+["¿Qué norma rige las salas de máquinas de refrigeración?",["ASHRAE 15","NFPA 70","ADA","ACI 318"],0,"IMC 1105 / ASHRAE 15","ASHRAE 15 cubre seguridad de refrigerantes y salas de máquinas."]
+],
+IECC:[
+["¿Qué norma alternativa se puede usar para cumplir el código de energía comercial?",["ASHRAE 90.1","NFPA 13","ADA","ACI 318"],0,"IECC C401.2","Se cumple con el IECC comercial o con ASHRAE 90.1."],
+["¿Dónde se requieren sensores de ocupación para la iluminación?",["En ninguna parte","Salones de clase, salas de juntas, baños, almacenes y otros espacios","Solo en pasillos","Solo en exteriores"],1,"IECC C405.2.1","Los sensores apagan la luz en espacios que se desocupan a menudo."],
+["¿Qué control de iluminación se requiere en áreas cerca de ventanas y tragaluces?",["Ninguno","Controles que responden a la luz natural (daylight responsive)","Interruptor manual solamente","Temporizador anual"],1,"IECC C405.2.4","Las zonas de luz natural reducen automáticamente la luz eléctrica."],
+["¿Qué porcentaje máximo de la pared puede ser ventana (fenestración vertical) por el método prescriptivo?",["20%","30% (40% con controles de luz natural)","50%","60%"],1,"IECC C402.4.1","30% del área de muro, hasta 40% con controles de luz natural en ciertas zonas."],
+["¿Qué potencia máxima puede tener un letrero de salida (EXIT) por cara?",["2 W","5 W","10 W","20 W"],1,"IECC C405.3","Los letreros de salida internamente iluminados no exceden 5 W por cara."],
+["¿Qué se requiere al terminar la instalación de sistemas mecánicos e iluminación en edificios comerciales?",["Nada","Comisionamiento (commissioning) con informe","Solo una foto","Una fiesta"],1,"IECC C408","Se prueban y documentan los sistemas para comprobar que funcionan como se diseñaron."],
+["¿Para qué sirve un vestíbulo en la entrada de un edificio comercial?",["Decoración","Reducir la infiltración de aire exterior","Guardar paraguas","Ventilar"],1,"IECC C402.5.6","Dos juegos de puertas evitan que el aire acondicionado se escape al abrir."],
+["¿Qué equipo permite enfriar con aire exterior cuando está fresco?",["Economizador","Humidificador","Caldera","Bomba de agua"],0,"IECC C403.5","Los sistemas de enfriamiento de cierta capacidad requieren economizador."],
+["¿Qué porcentaje de los receptáculos de oficinas debe apagarse automáticamente (IECC 2021)?",["10%","25%","50%","100%"],2,"IECC C405.11","Al menos 50% de los receptáculos en oficinas y salones se controlan automáticamente."],
+["¿Qué se requiere en la envolvente de un edificio comercial para controlar fugas de aire?",["Nada","Una barrera de aire continua","Más ventanas","Puertas abiertas"],1,"IECC C402.5.1","La barrera de aire continua cubre todo el edificio, con uniones selladas."]
+],
+FIRC:[
+["¿Qué norma se usa para rociadores automáticos en edificios comerciales?",["NFPA 13D","NFPA 13","NFPA 70","NFPA 58"],1,"IBC 903.3.1.1","NFPA 13 para edificios en general; 13R para residenciales bajos; 13D para casas."],
+["¿Qué norma rige los sistemas de alarma contra incendios?",["NFPA 10","NFPA 25","NFPA 72","NFPA 101"],2,"IBC 907 / NFPA 72","NFPA 72 cubre detección, alarma y notificación."],
+["¿Qué norma rige la inspección, prueba y mantenimiento de rociadores?",["NFPA 13","NFPA 25","NFPA 72","NFPA 80"],1,"IFC 901.6 / NFPA 25","NFPA 25 establece la inspección y mantenimiento de sistemas a base de agua."],
+["¿Cuándo se requieren tuberías verticales (standpipes) en un edificio?",["Siempre","Cuando un piso está a más de 30 pies sobre el acceso de bomberos","Solo en sótanos","Nunca"],1,"IBC 905.3.1","Pisos a más de 30 pies sobre o bajo el nivel de acceso de bomberos requieren standpipes Clase III."],
+["¿Cuál es la distancia máxima de recorrido hasta un extintor Clase A en riesgo ordinario?",["30 pies","50 pies","75 pies","100 pies"],2,"IFC 906 / NFPA 10","Para extintores Clase A, máximo 75 pies de recorrido."],
+["¿A qué altura máxima se monta la parte superior de un extintor de 40 lb o menos?",["3½ pies","4 pies","5 pies","6 pies"],2,"IFC 906.9","Hasta 40 lb: tope a 5 pies. Más de 40 lb: 3½ pies. Fondo a por lo menos 4 pulg del piso."],
+["¿Qué espacio libre se deja entre los rociadores y el material almacenado?",["6 pulg","12 pulg","18 pulg","36 pulg"],2,"IFC 315.3.1","Al menos 18 pulg bajo los deflectores de los rociadores."],
+["¿Qué ancho y altura libre mínimos tiene un carril de bomberos (fire lane)?",["12 pies y 12 pies","20 pies y 13 pies 6 pulg","26 pies y 15 pies","30 pies y 14 pies"],1,"IFC 503.2.1","20 pies de ancho y 13 pies 6 pulg de altura libre."],
+["¿Qué espacio libre se mantiene alrededor de un hidrante?",["1 pie","3 pies","10 pies","20 pies"],1,"IFC 507.5.5","Se mantienen 3 pies libres alrededor del hidrante."],
+["¿Cuándo se requieren rociadores en un restaurante (Grupo A-2)?",["Siempre","Cuando el área de fuego pasa de 5,000 pies² o hay 100 o más ocupantes, entre otros","Nunca","Solo con bar"],1,"IBC 903.2.1.2","A-2 requiere rociadores con más de 5,000 pies², 100+ ocupantes o si está en un piso que no sea el de salida."],
+["¿Qué sistema protege una campana de cocina comercial contra incendios?",["Rociador común","Sistema de supresión listado (UL 300)","Extintor Clase A","Ninguno"],1,"IFC 904.13 / UL 300","Las campanas Tipo I llevan sistema de supresión automática listado UL 300 y extintor Clase K."],
+["¿Qué es una caja Knox?",["Caja de herramientas","Caja con llaves para acceso de bomberos","Panel eléctrico","Caja de fusibles"],1,"IFC 506.1","Permite que los bomberos entren al edificio sin forzar puertas."],
+["¿Con qué frecuencia mínima se inspeccionan las puertas cortafuego?",["Cada mes","Cada año","Cada 5 años","Nunca"],1,"NFPA 80 / IFC 705","Las puertas cortafuego se inspeccionan y prueban al menos una vez al año."]
+],
+SOLC:[
+["¿Qué ancho tiene el pasillo perimetral para bomberos en un techo comercial con paneles solares?",["2 pies","4 pies (6 pies si un eje del edificio pasa de 250 pies)","8 pies","10 pies"],1,"IFC 1205.3.1","4 pies alrededor del borde; 6 pies si el largo o ancho del edificio pasa de 250 pies."],
+["¿Cuál es el voltaje máximo común de un sistema FV comercial en edificios?",["600 V","1,000 V","5,000 V","13,800 V"],1,"NEC 690.7","En edificios comerciales se permite hasta 1,000 V (más solo en casos especiales)."],
+["¿Qué protección requieren los arreglos FV de CD contra fallas a tierra?",["Ninguna","Protección contra falla a tierra (GFP) de CD","Solo fusibles","Solo pararrayos"],1,"NEC 690.41(B)","Los arreglos FV de CD llevan protección contra falla a tierra que interrumpe y avisa."],
+["¿Se requiere apagado rápido (rapid shutdown) en sistemas FV sobre edificios comerciales?",["No","Sí, igual que en viviendas","Solo en hospitales","Solo en el suelo"],1,"NEC 690.12","Aplica a sistemas FV en o sobre cualquier edificio."]
 ]
 };
 // Subtemas que van dentro de IRC, en orden de obra
-const SUBS={IRC:[["IRC","General"],["CIM","Cimentación"],["MAS","Concreto y mampostería"],["FRM","Framing"],["TCH","Techos (roofing)"],["EXT","Siding, soffit y exterior"],["DRY","Drywall y acabados"]],MIT:[["MITA","Agua y moho"],["MITV","Viento y huracanes"],["MITR","Radón"],["MITP","Plomo y asbesto"]]};
+const SUBS={IRC:[["IRC","General"],["CIM","Cimentación"],["MAS","Concreto y mampostería"],["FRM","Framing"],["TCH","Techos (roofing)"],["EXT","Siding, soffit y exterior"],["DRY","Drywall y acabados"]],IBC:[["IBCG","Ocupación, construcción y estructura"],["IBCE","Salidas (egress)"],["ADA","Accesibilidad (ADA)"]],MIT:[["MITA","Agua y moho"],["MITV","Viento y huracanes"],["MITR","Radón"],["MITP","Plomo y asbesto"]]};
 const ALL=[],COUNT={};
 CATS.forEach(c=>{let n=0;(SUBS[c.id]||[[c.id,""]]).forEach(([src,sub])=>BANK[src].forEach((r,i)=>ALL.push({id:src+"-"+(i+1),cat:c.id,sub,n:++n,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));COUNT[c.id]=n});
 const $=i=>document.getElementById(i),L="ABCD";
 const KEY="simConstr1";
-let S={cat:"ALL",cur:ALL[0].id,mode:"study",ans:{},order:null,q:""};
+let S={tipo:"R",cat:"ALL",cur:ALL[0].id,mode:"study",ans:{},order:null,q:""};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const catOn=c=>c.t==="B"||c.t===S.tipo;
+const onCats=()=>CATS.filter(catOn);
 function visible(){
- let list=S.order?S.order.map(i=>byId[i]).filter(Boolean):ALL.slice();
+ const ok=new Set(onCats().map(c=>c.id));
+ let list=(S.order?S.order.map(i=>byId[i]).filter(Boolean):ALL.slice()).filter(x=>ok.has(x.cat));
  if(S.cat!=="ALL")list=list.filter(x=>x.cat===S.cat);
  if(S.q){const t=norm(S.q);list=list.filter(x=>norm(x.q+" "+x.o.join(" ")+" "+x.ref).includes(t))}
  return list;
 }
 function tabs(){
- const items=[{id:"ALL",name:"Todas",n:ALL.length}].concat(CATS.map(c=>({id:c.id,name:c.id,n:COUNT[c.id]})));
+ const oc=onCats();const items=[{id:"ALL",name:"Todas",n:oc.reduce((t,c)=>t+COUNT[c.id],0)}].concat(oc.map(c=>({id:c.id,name:c.tab,n:COUNT[c.id]})));
+ $("tR").setAttribute("aria-pressed",S.tipo==="R");$("tC").setAttribute("aria-pressed",S.tipo==="C");
  $("tabs").innerHTML=items.map(t=>`<button class="tab" data-c="${t.id}" aria-pressed="${S.cat===t.id}">${t.name}<small>${t.n}</small></button>`).join("");
 }
 function list(){
@@ -1057,9 +1211,10 @@ function score(){
  $("sOk").textContent=ok;$("sBad").textContent=ids.length-ok;$("sPct").textContent=ids.length?Math.round(ok*100/ids.length)+"%":"–";
 }
 function modeBtns(){$("mStudy").setAttribute("aria-pressed",S.mode==="study");$("mPrac").setAttribute("aria-pressed",S.mode==="prac")}
-function all(){if(S.cat!=="ALL"&&!CATS.some(c=>c.id===S.cat))S.cat="ALL";tabs();modeBtns();$("q").value=S.q;show();list();score();save();window.claude?.hot?.snapshot?.(()=>S)}
+function all(){if(S.tipo!=="C")S.tipo="R";if(S.cat!=="ALL"&&!onCats().some(c=>c.id===S.cat))S.cat="ALL";tabs();modeBtns();$("q").value=S.q;show();list();score();save();window.claude?.hot?.snapshot?.(()=>S)}
 function move(d){const v=visible();const i=v.findIndex(x=>x.id===S.cur);const n=v[i+d];if(n){S.cur=n.id;all()}}
 function answer(i){const x=byId[S.cur];if(!x||S.mode==="study"||S.ans[x.id]!=null)return;S.ans[x.id]=i;all()}
+for(const [b,t] of [["tR","R"],["tC","C"]])$(b).addEventListener("click",()=>{if(S.tipo===t)return;S.tipo=t;S.cat="ALL";S.cur=(visible()[0]||{}).id;all();scrollTo(0,0)});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;S.cat=b.dataset.c;S.cur=(visible()[0]||{}).id;all()});
 let opener=null;
 function openWin(){$("win").hidden=false;document.body.classList.add("lock");$("win").scrollTop=0;$("close").focus()}
