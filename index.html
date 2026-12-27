@@ -2125,33 +2125,33 @@ function progress(){
 }
 // ---------- Libros de referencia ----------
 const BOOKS={
-R:[["2021 International Residential Code (IRC)","ICC","El libro principal: edificación, plomería, mecánica, gas y electricidad residencial (Capítulos 1 a 44)."],
+R:[["2021 International Residential Code (IRC)","ICC","El libro principal: edificación, plomería, mecánica, gas y electricidad residencial (Capítulos 1 a 44).","https://codes.iccsafe.org"],
 ["NASCLA Contractors Guide to Business, Law and Project Management","NASCLA","Examen de Negocio y Leyes: nómina, impuestos, contratos, gravámenes, seguros y contabilidad. Hay versión de cada estado."],
-["OSHA 29 CFR 1926 · Construction Industry Regulations","OSHA","Seguridad en obra: caídas, escaleras, andamios, excavaciones y electricidad."],
-["NFPA 70 · National Electrical Code (NEC)","NFPA","Solo si tu licencia incluye electricidad o el examen lo pide."],
+["OSHA 29 CFR 1926 · Construction Industry Regulations","OSHA","Seguridad en obra: caídas, escaleras, andamios, excavaciones y electricidad.","https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1926"],
+["NFPA 70 · National Electrical Code (NEC)","NFPA","Solo si tu licencia incluye electricidad o el examen lo pide.","https://www.nfpa.org"],
 ["Walker's Building Estimator's Reference Book","Frank R. Walker Co.","Cálculos de materiales y estimados: concreto, madera, techos y acabados."],
 ["Carpentry and Building Construction","McGraw-Hill (Feirer)","Métodos de construcción: cimentación, framing, techos y acabados."],
 ["Gypsum Construction Handbook","USG","Drywall, yeso, juntas y sistemas resistentes al fuego."],
 ["Residential Asphalt Roofing Manual","ARMA","Instalación de tejas asfálticas, underlayment y flashing."],
-["Lead Safe Certified Guide to Renovate Right","EPA","Regla RRP de pintura con plomo en casas anteriores a 1978."]],
-C:[["2021 International Building Code (IBC)","ICC","El libro principal comercial: ocupaciones, tipos de construcción, salidas, estructura e inspecciones."],
-["ICC A117.1 y 2010 ADA Standards for Accessible Design","ICC / DOJ","Accesibilidad: rampas, baños, alcance y estacionamiento."],
+["Lead Safe Certified Guide to Renovate Right","EPA","Regla RRP de pintura con plomo en casas anteriores a 1978.","https://www.epa.gov/lead"]],
+C:[["2021 International Building Code (IBC)","ICC","El libro principal comercial: ocupaciones, tipos de construcción, salidas, estructura e inspecciones.","https://codes.iccsafe.org"],
+["ICC A117.1 y 2010 ADA Standards for Accessible Design","ICC / DOJ","Accesibilidad: rampas, baños, alcance y estacionamiento.","https://www.ada.gov"],
 ["NASCLA Contractors Guide to Business, Law and Project Management","NASCLA","Examen de Negocio y Leyes (el mismo que en residencial)."],
-["OSHA 29 CFR 1926 · Construction Industry Regulations","OSHA","Seguridad en obra comercial: caídas, grúas, andamios, excavaciones y concreto."],
+["OSHA 29 CFR 1926 · Construction Industry Regulations","OSHA","Seguridad en obra comercial: caídas, grúas, andamios, excavaciones y concreto.","https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1926"],
 ["ACI 318 y ACI Field Reference Manual (SP-15)","ACI","Concreto estructural, colado, pruebas y curado."],
 ["Design and Control of Concrete Mixtures","PCA","Mezclas de concreto, aire incluido y clima frío o caliente."],
 ["Placing Reinforcing Bars","CRSI","Varilla: tamaños, traslapes, recubrimiento y colocación."],
 ["Steel Construction Manual","AISC","Acero estructural, perfiles y conexiones."],
-["2021 IPC, IMC, IFGC, IECC e IFC","ICC","Plomería, mecánica, gas, energía e incendios en edificios comerciales."],
-["NFPA 70 (NEC), NFPA 13, NFPA 72 y NFPA 101","NFPA","Electricidad, rociadores, alarmas y Código de Seguridad Humana."],
+["2021 IPC, IMC, IFGC, IECC e IFC","ICC","Plomería, mecánica, gas, energía e incendios en edificios comerciales.","https://codes.iccsafe.org"],
+["NFPA 70 (NEC), NFPA 13, NFPA 72 y NFPA 101","NFPA","Electricidad, rociadores, alarmas y Código de Seguridad Humana.","https://www.nfpa.org"],
 ["Walker's Building Estimator's Reference Book","Frank R. Walker Co.","Estimados y cálculos de materiales."]]
 };
 function books(){
- const sec=(t,title)=>`<h3 style="margin:18px 0 6px">${title}</h3>`+BOOKS[t].map(([n,p,d],i)=>`<div class="wr"><p>${i+1}. ${esc(n)} <span style="font-weight:500;color:var(--mut)">· ${esc(p)}</span></p><div>${esc(d)}</div></div>`).join("");
+ const sec=(t,title)=>`<h3 style="margin:18px 0 6px">${title}</h3>`+BOOKS[t].map(([n,p,d,u],i)=>`<div class="wr"><p>${i+1}. ${esc(n)} <span style="font-weight:500;color:var(--mut)">· ${esc(p)}</span></p><div>${esc(d)}</div>${u?`<a href="${u}" target="_blank" rel="noopener" style="font-weight:700;color:var(--bp)">Leer gratis (oficial) ↗</a>`:`<span style="font-size:13px;color:var(--mut)">Se compra impreso o digital</span>`}</div>`).join("");
  const order=S.tipo==="C"?[["C","Comercial"],["R","Residencial"]]:[["R","Residencial"],["C","Comercial"]];
  $("bkB").innerHTML=`<p class="lg">Estos son los libros que más se piden en los exámenes de contratista de EE. UU. (PSI, Prometric y NASCLA). <b>Cada estado publica su propia lista en el Candidate Information Bulletin</b>, con la edición exacta: revísala antes de comprar.</p>`+
  order.map(([t,n])=>sec(t,"Libros "+n.toLowerCase())).join("")+
- `<h3 style="margin:22px 0 6px">Cómo preparar tus libros (open book)</h3><div class="wr"><div>• Usa tabs permanentes pegados al libro. Casi siempre se permite subrayar y resaltar, pero no notas sueltas ni hojas pegadas.<br>• Pon un tab en cada capítulo y en las tablas que más se usan: escaleras, alturas de baranda, clavado, claros de vigas, carga de ocupantes y salidas.<br>• Practica buscando en el libro con el reloj del Modo examen: tienes unos 2½ minutos por pregunta.<br>• Puedes leer gratis los códigos de ICC en codes.iccsafe.org (solo lectura) antes de comprarlos.</div></div>`;
+ `<h3 style="margin:22px 0 6px">Cómo preparar tus libros (open book)</h3><div class="wr"><div>• Usa tabs permanentes pegados al libro. Casi siempre se permite subrayar y resaltar, pero no notas sueltas ni hojas pegadas.<br>• Pon un tab en cada capítulo y en las tablas que más se usan: escaleras, alturas de baranda, clavado, claros de vigas, carga de ocupantes y salidas.<br>• Practica buscando en el libro con el reloj del Modo examen: tienes unos 2½ minutos por pregunta.<br>• Los enlaces “Leer gratis” abren la versión oficial de solo lectura. Para el examen necesitas el libro impreso: en el centro de examen no se permiten teléfonos ni computadoras.</div></div>`;
  openOv("bk");
 }
 $("bkBtn").addEventListener("click",books);
