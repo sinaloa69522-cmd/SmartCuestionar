@@ -195,6 +195,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
   <button class="act" id="examB">Modo examen</button>
   <button class="act" id="progB">Progreso</button>
   <button class="act flag" id="enB" aria-pressed="false" title="Mostrar cada pregunta también en inglés">EN · Inglés</button>
+  <button class="act" id="bkBtn">Libros</button>
   <button class="act" id="mix">Mezclar</button>
   <button class="act" id="reset">Reiniciar</button>
   <button class="act" id="install" hidden>Instalar app</button>
@@ -220,6 +221,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
  </section>
  </div></div>
  <div id="pg" class="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="pgH"><button class="x" aria-label="Cerrar">×</button><h2 id="pgH">Tu progreso</h2><div id="pgB"></div></div></div>
+ <div id="bk" class="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="bkH"><button class="x" aria-label="Cerrar">×</button><h2 id="bkH">Libros para el examen</h2><div id="bkB"></div></div></div>
  <div id="xm" class="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Modo examen"><button class="x" aria-label="Cerrar">×</button><div id="xmB"></div></div></div>
 </main>
 <footer>Preguntas de estudio escritas a partir del International Residential Code 2021 (y NEC, IECC 2021, NFPA, ACI y ASTM según el oficio), las normas OSHA 29 CFR 1926/1904 y reglas federales de negocio. Tu estado puede haber adoptado otra edición o enmiendas: confirma siempre con el código vigente local.</footer>
@@ -2106,8 +2108,8 @@ $("flag").addEventListener("click",()=>{const id=S.cur;if(S.flag[id])delete S.fl
 $("retry").addEventListener("click",()=>{delete S.ans[S.cur];all()});
 // ---------- Ventanas extra ----------
 function openOv(id){$(id).hidden=false;document.body.classList.add("lock");$(id).scrollTop=0;$(id).querySelector(".x").focus()}
-function closeOv(id){$(id).hidden=true;if($("win").hidden&&$("pg").hidden&&$("xm").hidden)document.body.classList.remove("lock")}
-for(const id of ["pg","xm"]){$(id).querySelector(".x").addEventListener("click",()=>closeOv(id));$(id).addEventListener("click",e=>{if(e.target===$(id))closeOv(id)})}
+function closeOv(id){$(id).hidden=true;if($("win").hidden&&$("pg").hidden&&$("xm").hidden&&$("bk").hidden)document.body.classList.remove("lock")}
+for(const id of ["pg","xm","bk"]){$(id).querySelector(".x").addEventListener("click",()=>closeOv(id));$(id).addEventListener("click",e=>{if(e.target===$(id))closeOv(id)})}
 const pctCol=p=>p==null?"var(--line)":p>=70?"var(--ok)":"var(--bad)";
 function catStats(c){const xs=ALL.filter(x=>x.cat===c);const d=xs.filter(x=>S.ans[x.id]!=null);const ok=d.filter(x=>S.ans[x.id]===x.a).length;return{n:xs.length,d:d.length,ok,p:d.length?Math.round(ok*100/d.length):null}}
 function progress(){
@@ -2121,6 +2123,38 @@ function progress(){
   (weak.length?`<p><b>Para repasar:</b> ${weak.join(", ")}. Usa “Ver: Mis errores” para practicar solo lo que fallaste.</p>`:"");
  openOv("pg");
 }
+// ---------- Libros de referencia ----------
+const BOOKS={
+R:[["2021 International Residential Code (IRC)","ICC","El libro principal: edificación, plomería, mecánica, gas y electricidad residencial (Capítulos 1 a 44)."],
+["NASCLA Contractors Guide to Business, Law and Project Management","NASCLA","Examen de Negocio y Leyes: nómina, impuestos, contratos, gravámenes, seguros y contabilidad. Hay versión de cada estado."],
+["OSHA 29 CFR 1926 · Construction Industry Regulations","OSHA","Seguridad en obra: caídas, escaleras, andamios, excavaciones y electricidad."],
+["NFPA 70 · National Electrical Code (NEC)","NFPA","Solo si tu licencia incluye electricidad o el examen lo pide."],
+["Walker's Building Estimator's Reference Book","Frank R. Walker Co.","Cálculos de materiales y estimados: concreto, madera, techos y acabados."],
+["Carpentry and Building Construction","McGraw-Hill (Feirer)","Métodos de construcción: cimentación, framing, techos y acabados."],
+["Gypsum Construction Handbook","USG","Drywall, yeso, juntas y sistemas resistentes al fuego."],
+["Residential Asphalt Roofing Manual","ARMA","Instalación de tejas asfálticas, underlayment y flashing."],
+["Lead Safe Certified Guide to Renovate Right","EPA","Regla RRP de pintura con plomo en casas anteriores a 1978."]],
+C:[["2021 International Building Code (IBC)","ICC","El libro principal comercial: ocupaciones, tipos de construcción, salidas, estructura e inspecciones."],
+["ICC A117.1 y 2010 ADA Standards for Accessible Design","ICC / DOJ","Accesibilidad: rampas, baños, alcance y estacionamiento."],
+["NASCLA Contractors Guide to Business, Law and Project Management","NASCLA","Examen de Negocio y Leyes (el mismo que en residencial)."],
+["OSHA 29 CFR 1926 · Construction Industry Regulations","OSHA","Seguridad en obra comercial: caídas, grúas, andamios, excavaciones y concreto."],
+["ACI 318 y ACI Field Reference Manual (SP-15)","ACI","Concreto estructural, colado, pruebas y curado."],
+["Design and Control of Concrete Mixtures","PCA","Mezclas de concreto, aire incluido y clima frío o caliente."],
+["Placing Reinforcing Bars","CRSI","Varilla: tamaños, traslapes, recubrimiento y colocación."],
+["Steel Construction Manual","AISC","Acero estructural, perfiles y conexiones."],
+["2021 IPC, IMC, IFGC, IECC e IFC","ICC","Plomería, mecánica, gas, energía e incendios en edificios comerciales."],
+["NFPA 70 (NEC), NFPA 13, NFPA 72 y NFPA 101","NFPA","Electricidad, rociadores, alarmas y Código de Seguridad Humana."],
+["Walker's Building Estimator's Reference Book","Frank R. Walker Co.","Estimados y cálculos de materiales."]]
+};
+function books(){
+ const sec=(t,title)=>`<h3 style="margin:18px 0 6px">${title}</h3>`+BOOKS[t].map(([n,p,d],i)=>`<div class="wr"><p>${i+1}. ${esc(n)} <span style="font-weight:500;color:var(--mut)">· ${esc(p)}</span></p><div>${esc(d)}</div></div>`).join("");
+ const order=S.tipo==="C"?[["C","Comercial"],["R","Residencial"]]:[["R","Residencial"],["C","Comercial"]];
+ $("bkB").innerHTML=`<p class="lg">Estos son los libros que más se piden en los exámenes de contratista de EE. UU. (PSI, Prometric y NASCLA). <b>Cada estado publica su propia lista en el Candidate Information Bulletin</b>, con la edición exacta: revísala antes de comprar.</p>`+
+ order.map(([t,n])=>sec(t,"Libros "+n.toLowerCase())).join("")+
+ `<h3 style="margin:22px 0 6px">Cómo preparar tus libros (open book)</h3><div class="wr"><div>• Usa tabs permanentes pegados al libro. Casi siempre se permite subrayar y resaltar, pero no notas sueltas ni hojas pegadas.<br>• Pon un tab en cada capítulo y en las tablas que más se usan: escaleras, alturas de baranda, clavado, claros de vigas, carga de ocupantes y salidas.<br>• Practica buscando en el libro con el reloj del Modo examen: tienes unos 2½ minutos por pregunta.<br>• Puedes leer gratis los códigos de ICC en codes.iccsafe.org (solo lectura) antes de comprarlos.</div></div>`;
+ openOv("bk");
+}
+$("bkBtn").addEventListener("click",books);
 $("progB").addEventListener("click",progress);
 $("enB").addEventListener("click",()=>{S.en=!S.en;all();if(S.exam&&!$("xm").hidden)xmQ()});
 // ---------- Modo examen ----------
@@ -2170,7 +2204,7 @@ function xmEnd(){
 }
 $("examB").addEventListener("click",()=>{if(S.exam&&byId[S.exam.ids[0]]){if(S.exam.end&&S.exam.end<Date.now())xmEnd();else xmQ()}else{S.exam=null;xmSetup()}openOv("xm")});
 addEventListener("keydown",e=>{
- if(e.key==="Escape"){for(const id of ["xm","pg"])if(!$(id).hidden){closeOv(id);return}}
+ if(e.key==="Escape"){for(const id of ["xm","pg","bk"])if(!$(id).hidden){closeOv(id);return}}
  if($("xm").hidden||!S.exam||e.target.tagName==="SELECT")return;const k=e.key.toUpperCase();const i=["1","2","3","4"].indexOf(k)>=0?+k-1:"ABCD".indexOf(k);
  if(k.length===1&&i>=0){const b=$("xmB").querySelector(`.xo [data-i="${i}"]`);if(b)b.click()}else if(e.key==="ArrowRight")$("xNx")?.click();else if(e.key==="ArrowLeft")$("xP")?.click();
 });
