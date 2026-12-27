@@ -125,6 +125,44 @@ body.lock{overflow:hidden}
 button:focus-visible,input:focus-visible{outline:3px solid var(--bp);outline-offset:2px}
 footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px solid var(--line);background:var(--pan)}
 @media(min-width:900px){#ex:has(#fig:not(:empty)){display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:8px 24px;align-items:start;grid-template-rows:auto auto 1fr}#ex #fig{grid-row:span 3}}
+#fil{min-height:44px;padding:0 10px;border:2px solid var(--blk);border-radius:6px;background:#fff;color:#141414;font-weight:700}
+#examB{background:#d0342c;color:#fff;border-color:#d0342c}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.6);display:flex;align-items:flex-start;justify-content:center;padding:clamp(0px,3vw,40px);overflow:auto}
+.ov[hidden]{display:none}
+.ov .box{position:relative;background:var(--bg);width:100%;max-width:900px;border-radius:12px;border-top:8px solid var(--y);box-shadow:0 20px 60px rgba(0,0,0,.4);margin:auto 0;padding:clamp(18px,3vw,36px);padding-top:24px}
+.ov .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--pan);font-size:22px;font-weight:800;cursor:pointer;line-height:1}
+.ov h2{margin:0 56px 14px 0;font-size:clamp(22px,2.6vw,30px);line-height:1.2}
+@media(max-width:600px){.ov{padding:0}.ov .box{border-radius:0;min-height:100%}}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 12px;align-items:center;margin:10px 0}
+.pr b{font-size:15px}.pr small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.pr .pc{font-weight:800;font-size:20px;text-align:right;font-variant-numeric:tabular-nums}
+.pr .tr{grid-column:1/-1;height:12px;border-radius:6px;background:light-dark(#e6dfcf,#34302a);position:relative;overflow:hidden}
+.pr .tr i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.pr .tr em{position:absolute;top:-2px;bottom:-2px;left:70%;width:2px;background:var(--ink)}
+.lg{font-size:13px;color:var(--mut);margin:0 0 8px}
+.fm{display:grid;gap:14px;max-width:520px}
+.fm label{display:grid;gap:6px;font-weight:700}
+.fm select{min-height:48px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--pan)}
+.big{min-height:52px;padding:0 24px;border-radius:8px;border:2px solid var(--blk);background:var(--blk);color:var(--y);font-weight:800;font-size:18px;cursor:pointer}
+.xh{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin:0 56px 14px 0;font-weight:700;color:var(--mut)}
+#xmT{font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#xmT.low{color:var(--bad)}
+.xo{display:grid;gap:10px;margin:14px 0}
+.xo .op.sel{border-color:var(--bp);background:light-dark(#e3effa,#14283a)}.xo .op.sel b{background:var(--bp);color:#fff}
+.grid{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
+.grid button{width:36px;height:36px;border:2px solid var(--line);border-radius:6px;background:var(--pan);font-size:13px;font-weight:700;cursor:pointer}
+.grid button.a{background:var(--blk);color:var(--y);border-color:var(--blk)}
+.grid button[aria-current=true]{outline:3px solid var(--bp);outline-offset:1px}
+.res{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:8px 0 18px}
+.res .pct{font-size:64px;font-weight:800;line-height:1}
+.res .pass{font-size:28px;font-weight:800;padding:6px 16px;border-radius:8px;color:#fff}
+.wr{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.wr p{margin:0 0 4px;font-weight:700}.wr .y{color:var(--bad)}.wr .c{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.flag[aria-pressed=true]{background:var(--y);color:var(--blk);border-color:var(--y)}
+#enB[aria-pressed=true]{background:var(--blk);color:var(--y);border-color:var(--blk)}
+.it .enl{display:block;font-size:13px;color:var(--mut);font-style:italic}
+.en{margin:-6px 0 0;font-size:15px;color:var(--mut);font-style:italic}
 </style>
 </head>
 <body>
@@ -149,6 +187,10 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
    <button id="mStudy" aria-pressed="false">Estudio</button>
    <button id="mPrac" aria-pressed="true">Práctica</button>
   </div>
+  <select id="fil" aria-label="Qué preguntas ver"><option value="all">Ver todas</option><option value="bad">Mis errores</option><option value="flag">Marcadas ★</option><option value="new">Sin responder</option></select>
+  <button class="act" id="examB">Modo examen</button>
+  <button class="act" id="progB">Progreso</button>
+  <button class="act flag" id="enB" aria-pressed="false" title="Mostrar cada pregunta también en inglés">EN · Inglés</button>
   <button class="act" id="mix">Mezclar</button>
   <button class="act" id="reset">Reiniciar</button>
   <button class="act" id="install" hidden>Instalar app</button>
@@ -161,16 +203,20 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
  <button id="close" aria-label="Cerrar">×</button>
  <section id="ans" aria-live="polite">
   <div class="chip" id="chip"><i></i><span></span></div>
-  <h2 id="qt"></h2>
+  <h2 id="qt"></h2><div id="qen"></div>
   <div id="opts"></div>
   <div id="ex" hidden><div id="fig"></div><h3>Explicación</h3><p id="exT"></p><div class="ref" id="exR"></div></div>
   <div class="nav">
    <button id="prev">← Anterior</button>
    <button id="next" class="go">Siguiente →</button>
+   <button id="flag" class="flag" aria-pressed="false">☆ Marcar</button>
+   <button id="retry" hidden>Intentar de nuevo</button>
    <span class="hint">Teclas: 1–4 o A–D para responder, flechas para moverse, Esc para cerrar</span>
   </div>
  </section>
  </div></div>
+ <div id="pg" class="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="pgH"><button class="x" aria-label="Cerrar">×</button><h2 id="pgH">Tu progreso</h2><div id="pgB"></div></div></div>
+ <div id="xm" class="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Modo examen"><button class="x" aria-label="Cerrar">×</button><div id="xmB"></div></div></div>
 </main>
 <footer>Preguntas de estudio escritas a partir del International Residential Code 2021 (y NEC, IECC 2021, NFPA, ACI y ASTM según el oficio), las normas OSHA 29 CFR 1926/1904 y reglas federales de negocio. Tu estado puede haber adoptado otra edición o enmiendas: confirma siempre con el código vigente local.</footer>
 <script>
@@ -439,6 +485,81 @@ lot(k){
  b+=DH(60,220,190,"menos de 5 pies: pared 1 hora",k==="w",180)+DH(60,190,110,"menos de 2 pies: sin alero",k==="e",100);return svg(b,"Separación al lindero");
 }
 });
+// ---------- Plantillas comerciales ----------
+Object.assign(F,{
+ramp(k){
+ let b=ground(215)+P("M30 215L300 150H390V215Z","g2")+R(300,150,90,65,"w");
+ if(k==="s")b+=Ln(30,215,300,215,"h")+T(165,235,"12 de largo","th")+DV(310,150,215,"1 de alto",1)+T(150,120,"pendiente máx 1:12 (8.33 %)","th");
+ if(k==="r")b+=DV(290,150,215,"30 pulg máx",1,-1)+T(165,120,"luego un descanso","th")+T(345,142,"descanso","t");
+ if(k==="h"){b+=Ln(30,170,300,105,"h")+Ln(300,105,390,105,"h");for(const x of[60,160,260])b+=Ln(x,215-(x-30)*65/270-38,x,215-(x-30)*65/270,"d");b+=T(170,60,"sube más de 6 pulg: pasamanos en ambos lados","th")+T(310,140,"34–38 pulg","t","start")}
+ return svg(b,"Rampa accesible");
+},
+turn(){
+ let b=R(60,10,280,220,"w")+`<circle cx="200" cy="120" r="95" class="hb"/>`+DH(105,295,125,"60 pulg de diámetro",1,115);
+ return svg(b+T(200,160,"espacio de giro","t"),"Espacio de giro");
+},
+reach(k){
+ let b=ground(215)+R(30,20,30,195,"gd");
+ const y=i=>215-i*3.6;
+ if(k==="r")b+=R(60,y(48),40,y(15)-y(48),"hb")+DV(130,y(48),215,"48 pulg máx",1)+DV(200,y(15),215,"15 pulg mín",0)+T(290,100,"rango de alcance","th");
+ if(k==="d")b+=R(60,y(80),80,y(0)-y(80),"w")+R(115,y(48),18,y(34)-y(48),"hb")+DV(170,y(48),215,"",1)+T(180,y(41)+5,"herraje 34–48 pulg","th","start");
+ if(k==="p")b+=R(60,y(80)+5,50,0.1)+P(`M60 ${y(50)}h40v20h-40`,"hb")+DH(60,100,y(50)-10,"4 pulg máx",1)+DV(160,y(27),215,"27 pulg",0)+DV(220,y(80),215,"80 pulg",0)+T(320,y(54),"objeto saliente","th");
+ return svg(b,"Altura de alcance");
+},
+grab(k){
+ let b=ground(215)+R(10,20,30,195,"gd")+R(110,150,70,65)+R(95,135,100,15)+R(180,95,30,55);
+ b+=R(40,95,200,8,"hb")+DV(260,99,215,"33–36 pulg",k==="g");
+ b+=Ln(145,120,145,215,"dash")+DH(40,145,235,"16–18 pulg",k==="c",232);
+ return svg(b,"Barras de apoyo e inodoro accesible");
+},
+knee(){
+ let b=ground(215)+R(10,20,30,195,"gd")+R(40,95,200,22)+R(120,117,40,30)+R(40,117,200,98,"no");
+ b+=DV(270,117,215,"27 pulg mín",1)+T(140,185,"espacio para rodillas","th");
+ return svg(b,"Lavamanos accesible");
+},
+van(){
+ let b=R(0,0,400,240,"gd");
+ b+=R(30,30,220,180,"w")+R(250,30,120,180,"no");
+ for(let y=50;y<210;y+=20)b+=Ln(250,y,370,y-15,"h");
+ b+=DH(30,250,120,"132 pulg",1)+DH(250,370,120,"60 pulg",0)+T(140,200,"espacio para van","t")+T(310,200,"pasillo","t");
+ return svg(b,"Estacionamiento para van");
+},
+parapet(){
+ let b=R(0,150,400,90,"w")+R(180,40,40,200,"hb")+P("M0 150H180M220 150H400","s");
+ b+=DV(240,40,150,"30 pulg mín",1)+T(90,140,"techo","t")+T(310,140,"techo","t")+T(200,232,"muro cortafuego","th");
+ return svg(b,"Parapeto");
+},
+stairC(){
+ let b=ground(215)+P("M20 215V180H105V145H190V110H275V75H385","g2");
+ b+=DV(118,145,180,"7 pulg máx",1)+DH(105,190,130,"11 pulg mín")+T(260,200,"escalera comercial","t");
+ return svg(b,"Escalera comercial");
+},
+guardC(){
+ let b=ground(215)+R(40,160,320,12)+R(60,172,10,43)+R(330,172,10,43)+R(40,72,320,8);for(let x=60;x<=340;x+=28)b+=Ln(x,80,x,160,"d");
+ b+=DV(375,72,160,"42 pulg mín",1,-1);return svg(b,"Baranda comercial");
+},
+work(){
+ let b=R(0,0,30,240,"gd")+R(30,60,40,120)+R(70,40,170,160,"hb");
+ b+=DH(70,240,30,"3½ pies (Condición 2)",1)+DV(270,60,180,"30 pulg ancho",0)+T(155,125,"espacio de trabajo","th")+T(50,200,"panel","t");
+ return svg(b,"Espacio de trabajo eléctrico");
+},
+deadEnd(){
+ let b=R(0,0,400,240,"gd")+R(20,100,360,50,"w")+R(250,100,130,50,"hb");
+ b+=R(10,108,10,34,"gl")+T(26,95,"salida","t","start")+DH(250,380,180,"50 pies máx",1,200)+T(315,220,"con rociadores","t")+T(315,130,"sin salida","th");
+ return svg(b,"Corredor sin salida");
+},
+exitSep(){
+ let b=R(40,30,320,180,"w")+Ln(40,30,360,210,"d2");
+ b+=R(32,40,16,30,"hb")+R(352,170,16,30,"hb")+T(80,25,"salida 1","th")+T(330,228,"salida 2","th");
+ b+=T(230,110,"diagonal mayor","t")+T(200,160,"separación ≥ ½ diagonal","th");
+ return svg(b,"Separación de salidas");
+},
+airgap(){
+ let b=R(130,140,140,80)+R(140,150,120,70,"gl")+P("M200 20V95","pipe");
+ b+=DV(285,100,140,"2 × diámetro",1)+T(285,165,"(1 pulg mín)","t","start")+T(110,60,"tubo de desagüe","t","end")+T(200,235,"receptor","t");
+ return svg(b,"Air gap");
+}
+});
 // ---------- Qué dibujo usa cada pregunta ----------
 const MAP={
 "IRC-1":()=>F.stair("r"),"IRC-2":()=>F.stair("t"),"IRC-3":()=>F.stair("d"),"IRC-4":()=>F.stair("w"),"IRC-5":()=>F.stair("hd"),
@@ -464,6 +585,12 @@ const MAP={
 };
 // IRM-18 es bandeja auxiliar, no garaje: quitarla
 delete MAP["IRM-18"];
+Object.assign(MAP,{
+"ADA-2":()=>F.ramp("s"),"ADA-3":()=>F.ramp("r"),"ADA-4":()=>F.ramp("h"),"ADA-5":()=>F.turn(),"ADA-6":()=>F.reach("d"),"ADA-8":()=>F.grab("g"),"ADA-9":()=>F.grab("c"),
+"ADA-10":()=>F.reach("r"),"ADA-11":()=>F.knee(),"ADA-12":()=>F.reach("p"),"ADA-14":()=>F.van(),"IBCG-13":()=>F.parapet(),"IBCE-12":()=>F.stairC(),"IBCE-14":()=>F.guardC(),
+"IBCE-5":()=>F.exitSep(),"IBCE-7":()=>F.deadEnd(),"NEC-1":()=>F.work(),"IPCC-10":()=>F.airgap(),"IMCC-2":()=>F.slope("¼ pulg por pie hacia la campana"),
+"IMCC-5":()=>F.vdim(60,"40 pulg mín","Escape de grasa sobre el techo"),"IMCC-8":()=>F.guardC(),"CALS-1":()=>F.ramp("s"),"CALM-4":()=>F.pitchP(4,"5 ÷ 15 × 12 = 4:12")
+});
 
 // ---------- Gráfica de comparación genérica ----------
 const FR={"¼":.25,"½":.5,"¾":.75,"⅛":.125,"⅜":.375,"⅝":.625,"⅞":.875};
@@ -488,6 +615,626 @@ window.FIG=function(x){
 
 </script>
 <script>
+// Preguntas en inglés (EN)
+window.EN={"IRC-1":"What is the maximum riser height on a residential stair?",
+"IRC-2":"What is the minimum stair tread depth?",
+"IRC-3":"What is the maximum allowed difference between the tallest and shortest riser in one flight of stairs?",
+"IRC-4":"What is the minimum clear width of a residential stairway?",
+"IRC-5":"What is the minimum headroom over a stairway?",
+"IRC-6":"At what height is the handrail installed, measured from the tread nosings?",
+"IRC-7":"How many risers require a handrail on a stairway?",
+"IRC-8":"What is the maximum vertical rise of a flight of stairs without a landing?",
+"IRC-9":"At what height above the floor or grade below is a guard required on a deck or open floor?",
+"IRC-10":"What is the minimum guard height on a residential deck?",
+"IRC-11":"What size sphere must not pass through the openings of a guard?",
+"IRC-12":"What is the minimum net clear opening of an emergency escape window that is not at grade?",
+"IRC-13":"What is the maximum sill height above the floor for an emergency escape window?",
+"IRC-14":"What are the minimum clear opening dimensions of an escape window?",
+"IRC-15":"What are the minimum horizontal area and projection of a window well?",
+"IRC-16":"What is the minimum ceiling height in a habitable room?",
+"IRC-17":"What is the minimum area of a habitable room other than a kitchen?",
+"IRC-18":"What is the minimum clear size of the required egress door?",
+"IRC-19":"What minimum protection is required on the garage side of the wall separating it from the dwelling, with no habitable room above?",
+"IRC-20":"What type of door is required at minimum between the garage and the dwelling?",
+"IRC-21":"Where must smoke alarms be installed in a dwelling?",
+"IRC-22":"When are carbon monoxide alarms required in a dwelling?",
+"IRC-23":"What are the diameter, embedment and maximum spacing of sill plate anchor bolts?",
+"IRC-24":"What is the minimum footing depth below undisturbed ground?",
+"IRC-25":"How much must the grade slope away from the foundation?",
+"IRC-26":"What type of wood is used for a sill plate resting on concrete in contact with the ground?",
+"IRC-27":"What is the minimum clearance between untreated floor joists and the crawl space ground?",
+"IRC-28":"How much net ventilation area does a vented crawl space need?",
+"IRC-29":"What is the minimum access opening to a crawl space through the floor?",
+"IRC-30":"What is the minimum attic access opening?",
+"IRC-31":"What is the minimum net ventilation ratio for an attic?",
+"IRC-32":"What is the maximum size of a hole bored in a sawn lumber floor joist?",
+"IRC-33":"What are the limits on notches in a sawn lumber floor joist?",
+"IRC-34":"What is the maximum size of a hole bored in a stud of a bearing wall?",
+"IRC-35":"What is the minimum bearing of floor joists on wood and on concrete?",
+"IRC-36":"What is the minimum roof slope for asphalt shingles?",
+"IRC-37":"When is it prohibited to install a new roof covering (re-roof) over the existing one?",
+"IRC-38":"Within what horizontal distance of a door does a window require safety glazing?",
+"IRC-39":"What is the minimum concrete strength for foundations in a moderate or negligible weathering climate?",
+"IRC-40":"What is the minimum hallway width in a dwelling?",
+"IRC-41":"What is the minimum landing dimension at an exterior door, measured in the direction of travel?",
+"IRC-42":"How far below the threshold may the exterior landing at the egress door be?",
+"IRC-43":"What is the minimum clear width of a spiral stairway?",
+"IRC-44":"What is the minimum winder tread depth at the walkline and at any point?",
+"IRC-45":"How much nosing projection is required when the tread is less than 11 in deep?",
+"IRC-46":"What diameter must a circular (Type I) handrail have?",
+"IRC-47":"What minimum clearance is required between the handrail and the wall?",
+"IRC-48":"Above what height from the tub or shower floor does glazing in the surrounding walls require safety glass?",
+"IRC-49":"How high above the floor must the bottom edge of a glass panel over 9 sq ft be to require safety glazing?",
+"IRC-50":"Which rooms need an emergency escape and rescue opening?",
+"IRC-51":"What requirement must bars or grilles over an escape window meet?",
+"IRC-52":"What material and slope must a garage floor have?",
+"IRC-53":"What is the minimum height of house address numbers?",
+"IRC-54":"What must ducts penetrating the wall between the garage and the dwelling be made of?",
+"IRC-55":"What protects the inside of an enclosed space under a stairway?",
+"IRC-56":"What window is required in a bathroom without an exhaust fan?",
+"IRC-57":"How much glazed area is required for natural light in a habitable room?",
+"IRP-1":"How deep must a trap seal be?",
+"IRP-2":"What is the minimum slope of horizontal drainage piping 2½ in or smaller?",
+"IRP-3":"What is the minimum slope of horizontal drainage piping 3 to 6 in?",
+"IRP-4":"What is the minimum trap size for a shower?",
+"IRP-5":"What is the minimum trap size for a lavatory?",
+"IRP-6":"What is the minimum trap size for a clothes washer standpipe?",
+"IRP-7":"What is the minimum distance from the centerline of a water closet to a side wall?",
+"IRP-8":"What minimum clearance is required in front of a water closet?",
+"IRP-9":"What is the minimum interior floor size of a shower?",
+"IRP-10":"What is the maximum outlet temperature of a shower or tub-shower valve?",
+"IRP-11":"Above what static pressure is a pressure-reducing valve (PRV) required?",
+"IRP-12":"What is the minimum water pressure required in the dwelling?",
+"IRP-13":"What is the minimum size of the water service pipe?",
+"IRP-14":"What is the maximum flow rate of a showerhead at 80 psi?",
+"IRP-15":"Where must the discharge of a water heater T&P relief valve terminate?",
+"IRP-16":"At what maximum pressure and temperature does the T&P relief valve open?",
+"IRP-17":"What minimum depth and drain size does a water heater pan need?",
+"IRP-18":"How high is a water heater with an ignition source elevated when installed in a garage?",
+"IRP-19":"How much clearance is left in front of a cleanout 3 in or larger?",
+"IRP-20":"What is the maximum spacing between cleanouts on a horizontal drain?",
+"IRP-21":"How is the drain, waste and vent system tested with water?",
+"IRP-22":"How far must a vent pipe extend above the roof?",
+"IRP-23":"How far from an operable window must a vent terminal be?",
+"IRP-24":"What is the maximum distance from a 1½ in trap arm to its vent?",
+"IRP-25":"What protection does a pipe need when it is less than 1¼ in from the edge of a stud?",
+"IRP-26":"What does the dishwasher connection to the drain require?",
+"IRP-27":"What device protects an exterior hose bibb against backflow?",
+"IRP-28":"Is double trapping allowed on a fixture?",
+"IRP-29":"How many drainage fixture units (DFU) does a lavatory have?",
+"IRP-30":"What is the minimum size of a building drain that receives a water closet?",
+"IRP-31":"On which side of the faucet does the hot water go?",
+"IRP-32":"What is the maximum horizontal support spacing for PEX tubing?",
+"IRP-33":"What is the maximum horizontal support spacing for PVC drain pipe?",
+"IRP-34":"What horizontal separation is required between the water service pipe and the building sewer?",
+"IRP-35":"What is the minimum height of an air admittance valve (AAV) above the horizontal branch?",
+"IRP-36":"What fitting is used for a horizontal-to-horizontal change of direction in a drain?",
+"IRP-37":"What does the water heater need if the water service has a check or backflow valve?",
+"IRP-38":"What is the minimum diameter of a vent pipe?",
+"IRP-39":"How high must a dry vent rise above the fixture flood rim before turning horizontal?",
+"IRP-40":"How high above the trap must a clothes washer standpipe extend?",
+"IRP-41":"Where is a water heater strapped in Seismic Design Category D?",
+"IRE-1":"What is the maximum distance from any point along the wall to a receptacle, measured along the floor line?",
+"IRE-2":"From what width does a wall space need a receptacle?",
+"IRE-3":"What is the maximum distance from any point on a kitchen countertop to a receptacle?",
+"IRE-4":"What is the minimum number of 20 A small-appliance circuits required in the kitchen?",
+"IRE-5":"What is the minimum amperage of the circuit feeding bathroom receptacles?",
+"IRE-6":"What is the minimum amperage of the laundry circuit?",
+"IRE-7":"What minimum copper wire size is used for a 20 A circuit?",
+"IRE-8":"Where is GFCI protection required for 125 V, 15 and 20 A receptacles?",
+"IRE-9":"Where is AFCI protection required?",
+"IRE-10":"What is the minimum electrical service for a single-family dwelling?",
+"IRE-11":"What working space is required in front of an electrical panel?",
+"IRE-12":"Where can an electrical panel NOT be installed?",
+"IRE-13":"What is the minimum direct burial depth for UF cable?",
+"IRE-14":"What is the minimum burial depth for rigid metal conduit (RMC)?",
+"IRE-15":"What is the minimum clearance of overhead service conductors over a driveway?",
+"IRE-16":"What is the minimum length of a ground rod?",
+"IRE-17":"If one rod does not achieve 25 ohms or less, how far away must the second rod be installed?",
+"IRE-18":"How far from the box and at what interval is NM cable secured?",
+"IRE-19":"What minimum length of free conductor is left in an electrical box?",
+"IRE-20":"How much box volume is required for each 12 AWG conductor?",
+"IRE-21":"How many outdoor receptacles does a single-family dwelling require, and where?",
+"IRE-22":"From how many risers is a light switch required at each level of an interior stairway?",
+"IRE-23":"What minimum clearance is required between a surface-mounted incandescent fixture and closet storage space?",
+"IRE-24":"What zone around a bathtub cannot have pendant fixtures or ceiling fans?",
+"IRE-25":"What color is the neutral (grounded) conductor?",
+"IRE-26":"How many receptacles are required in an attached garage?",
+"IRE-27":"What is the minimum distance from the inside wall of a pool to receptacles?",
+"IRE-28":"What is the maximum distance from the bathroom lavatory to a receptacle?",
+"IRE-29":"How many receptacles does a kitchen island of at least 24 × 12 in need (IRC 2021)?",
+"IRE-30":"What type of 125 V, 15–20 A receptacles are installed in a dwelling?",
+"IRE-31":"What cover does an outdoor receptacle in a wet location need?",
+"IRE-32":"From what length does a hallway need a receptacle?",
+"IRE-33":"What is the ampacity of 8 AWG copper NM cable?",
+"IRE-34":"Does the dishwasher outlet require GFCI protection (IRC 2021)?",
+"IRE-35":"What is the largest size required for a conductor that runs only to the ground rod?",
+"IRE-36":"Within what distance of its entry into the building is a metal water pipe used as an electrode connected?",
+"IRE-37":"What is the maximum number of service disconnects allowed (IRC 2021)?",
+"IRE-38":"What maximum weight does a box listed for ceiling fans support?",
+"IRE-39":"From what weight must a light fixture be supported independently of the box?",
+"IRM-1":"What is the maximum length of a clothes dryer exhaust duct when there are no manufacturer instructions?",
+"IRM-2":"What is the minimum nominal diameter of a dryer exhaust duct?",
+"IRM-3":"What is the minimum distance from any building opening where the dryer exhaust must terminate?",
+"IRM-4":"What is the minimum cfm for an intermittent bathroom exhaust fan?",
+"IRM-5":"What is the minimum cfm for an intermittent kitchen range hood?",
+"IRM-6":"Above how many cfm does a kitchen hood require makeup air?",
+"IRM-7":"What are the minimum width and maximum length of the passageway to an appliance in the attic?",
+"IRM-8":"What is the minimum size of the work platform at the service side of an attic appliance?",
+"IRM-9":"How much clear working space is required in front of the service side of an appliance?",
+"IRM-10":"How much room volume is required for combustion air under the standard indoor air method?",
+"IRM-11":"At what pressure and for how long is new gas piping tested?",
+"IRM-12":"What is the maximum distance from the appliance to its gas shutoff valve?",
+"IRM-13":"Is a sediment trap (drip leg) required at the gas inlet of an appliance?",
+"IRM-14":"What is the maximum support spacing for ½ in steel gas pipe?",
+"IRM-15":"What is the minimum size of the bonding conductor for CSST gas piping?",
+"IRM-16":"What clearance to combustibles does a Type B vent normally need?",
+"IRM-17":"What are the minimum size and slope of a condensate drain line?",
+"IRM-18":"What does equipment with a cooling coil installed above a finished ceiling require?",
+"IRM-19":"What type of caps must outdoor refrigerant service ports have?",
+"IRM-20":"What is the minimum height above grade for supporting outdoor equipment?",
+"IRM-21":"What is the maximum total leakage allowed in duct testing (IRC 2021)?",
+"IRM-22":"What minimum insulation do supply ducts in the attic need?",
+"IRM-23":"From which rooms is return air NOT allowed?",
+"IRM-24":"How high must a masonry chimney extend above the roof?",
+"IRM-25":"What size is the hearth extension for a fireplace opening smaller than 6 sq ft?",
+"IRM-26":"What type of gas appliances are allowed in bedrooms or bathrooms?",
+"IRM-27":"Below what air tightness is whole-house mechanical ventilation required?",
+"IRM-28":"What is the minimum distance between exhaust terminations and a mechanical air intake?",
+"IRM-29":"What is the maximum length of a flexible gas appliance connector, except for ranges and dryers?",
+"IRM-30":"What is the minimum distance from a building for a 125 to 500 gallon LP gas tank?",
+"IRM-31":"What clearance to openings does a direct-vent appliance over 50,000 Btu/h need at its termination?",
+"IRM-32":"What method is used to size heating and cooling equipment?",
+"IRM-33":"What method is used to design ductwork?",
+"IRM-34":"What material must a kitchen range hood duct be made of?",
+"IRM-35":"What is the maximum length of the transition duct between the dryer and the exhaust duct?",
+"IRM-36":"Where must a bathroom exhaust fan discharge?",
+"IRM-37":"What control does a heat pump with backup electric resistance heat need?",
+"IRM-38":"What minimum height above a roof of up to 6:12 must a Type B vent cap have?",
+"OSHA-1":"At what height is fall protection required in construction?",
+"OSHA-2":"At what height is the top rail of a guardrail installed?",
+"OSHA-3":"What force must a guardrail top rail withstand?",
+"OSHA-4":"What is the minimum height of a toeboard?",
+"OSHA-5":"What minimum strength must a fall arrest anchorage have per worker?",
+"OSHA-6":"What is the maximum free fall allowed with a personal fall arrest system?",
+"OSHA-7":"What requirements must a floor hole cover meet?",
+"OSHA-8":"At what change in elevation is a stairway or ladder required?",
+"OSHA-9":"How far must a portable ladder extend above the upper landing?",
+"OSHA-10":"What is the correct angle for an extension ladder?",
+"OSHA-11":"Can the top step of a stepladder be used as a step?",
+"OSHA-12":"At what height is fall protection required on a scaffold?",
+"OSHA-13":"How many times the intended load must a scaffold support, in addition to its own weight?",
+"OSHA-14":"What is the maximum gap between planks on a scaffold platform?",
+"OSHA-15":"At what depth does an excavation require a protective system?",
+"OSHA-16":"In a trench 4 ft or deeper, what is the maximum distance to a means of egress (ladder or ramp)?",
+"OSHA-17":"How far from the edge of the trench must excavated material be kept?",
+"OSHA-18":"Who inspects excavations daily and after every rainstorm?",
+"OSHA-19":"How are electric power tools protected on the jobsite?",
+"OSHA-20":"What type of extension cords are used on the jobsite?",
+"OSHA-21":"What minimum clearance must a crane keep from power lines up to 350 kV?",
+"OSHA-22":"What is the maximum travel distance to a fire extinguisher on the jobsite?",
+"OSHA-23":"To what maximum pressure is compressed air reduced for cleaning?",
+"OSHA-24":"What is the permissible exposure limit (PEL) for respirable crystalline silica in construction?",
+"OSHA-25":"Within how many hours must a worker fatality be reported to OSHA?",
+"OSHA-26":"How long is the OSHA 300 injury log kept?",
+"OSHA-27":"What program are Safety Data Sheets (SDS) part of?",
+"OSHA-28":"Who provides fall protection training?",
+"OSHA-29":"What must be on the jobsite if there is no clinic or hospital nearby?",
+"OSHA-30":"What is done with exposed rebar that a worker could fall onto?",
+"OSHA-31":"What class of hard hat is used for work near electricity up to 20,000 V?",
+"OSHA-32":"What standard must safety glasses meet?",
+"OSHA-33":"Above what average noise level is hearing protection required in construction?",
+"OSHA-34":"How much weight does a Type IA ladder support?",
+"OSHA-35":"What protection is required on a boom lift?",
+"OSHA-36":"How often does a competent person inspect scaffolds?",
+"OSHA-37":"What does a wall opening require when its bottom edge is less than 39 in above the floor and the drop is more than 6 ft?",
+"OSHA-38":"What OSHA standard covers confined spaces in construction?",
+"OSHA-39":"What is hazardous energy control with locks and tags called?",
+"OSHA-40":"How is heat stroke prevented on the jobsite?",
+"NEG-1":"Within what time must Form I-9 be completed for a new employee?",
+"NEG-2":"How long is Form I-9 kept?",
+"NEG-3":"What form does the employee fill out to set federal tax withholding?",
+"NEG-4":"What is the deadline to give employees their W-2?",
+"NEG-5":"What quarterly form reports withholding and FICA taxes?",
+"NEG-6":"What percentage of Social Security and Medicare does the employer pay?",
+"NEG-7":"On how much wages per employee is FUTA tax calculated?",
+"NEG-8":"How is overtime paid under the FLSA?",
+"NEG-9":"What is the federal minimum wage?",
+"NEG-10":"How long are payroll records kept under the FLSA?",
+"NEG-11":"How long does the IRS recommend keeping employment tax records?",
+"NEG-12":"What is the basic accounting equation?",
+"NEG-13":"How is the current ratio calculated?",
+"NEG-14":"How is working capital calculated?",
+"NEG-15":"If cost is $100,000 and you want a 20% margin on the selling price, what is the price?",
+"NEG-16":"If a 25% markup is applied to a cost of $80,000, what is the margin on the price?",
+"NEG-17":"What is the annual straight-line depreciation of $50,000 equipment with a $5,000 salvage value and a 5-year life?",
+"NEG-18":"How is the break-even point in units calculated?",
+"NEG-19":"When does the percentage-of-completion method recognize revenue?",
+"NEG-20":"What is retainage in a contract?",
+"NEG-21":"What does a performance bond guarantee?",
+"NEG-22":"What is a mechanic's lien?",
+"NEG-23":"What is a change order?",
+"NEG-24":"What are liquidated damages?",
+"NEG-25":"What liability does the owner of a sole proprietorship have?",
+"NEG-26":"What does workers' compensation insurance cover?",
+"NEG-27":"What does general liability insurance cover?",
+"NEG-28":"Homes built before what year are covered by the EPA RRP lead paint rule?",
+"NEG-29":"What pamphlet is given to the owner before a renovation under the RRP rule?",
+"NEG-30":"How is the gross profit of a job calculated?",
+"NEG-31":"What IRS form reports payments to independent contractors?",
+"NEG-32":"For the IRS, what mainly distinguishes an employee from an independent contractor?",
+"NEG-33":"How does accrual-basis accounting record revenue and expenses?",
+"NEG-34":"When does a conditional lien waiver take effect?",
+"NEG-35":"What are the essential elements of a valid contract?",
+"NEG-36":"How many days does a customer have to cancel a door-to-door sale of $25 or more under the federal Cooling-Off Rule?",
+"NEG-37":"What insurance covers the job while it is being built (fire, theft, wind)?",
+"NEG-38":"What is job costing used for?",
+"CIM-1":"What is the minimum thickness of a concrete footing?",
+"CIM-2":"How far must the footing project beyond the foundation wall?",
+"CIM-3":"What load-bearing capacity is presumed for clay and silt soils when there is no soil report?",
+"CIM-4":"What is the minimum height of the foundation wall above finished grade, without masonry veneer?",
+"CIM-5":"What is the minimum thickness of a concrete slab on grade?",
+"CIM-6":"What is the minimum thickness of the clean sand or gravel base under the slab?",
+"CIM-7":"What vapor retarder is placed under a concrete slab?",
+"CIM-8":"What is the maximum compacted earth fill (not sand or gravel) allowed under a slab?",
+"CIM-9":"How far must the gravel around a foundation drain (drain tile) extend?",
+"CIM-10":"From where to where is dampproofing applied on basement walls?",
+"CIM-11":"When is waterproofing required instead of dampproofing in a basement?",
+"CIM-12":"What is the minimum concrete cover over rebar in a footing cast against the earth?",
+"CIM-13":"What methods are allowed to protect a foundation from frost?",
+"CIM-14":"What is the maximum distance from each corner for a crawl space vent opening?",
+"CIM-15":"What slope must sidewalks and patios next to the foundation have?",
+"CIM-16":"What setback must a footing have from a descending slope?",
+"CIM-17":"What type of wood is used in a permanent wood foundation (PWF)?",
+"CIM-18":"What is the minimum concrete strength for a garage slab in a severe weathering climate?",
+"CIM-19":"What is required to build a footing on fill?",
+"CIM-20":"How are anchor bolts installed in a concrete block (CMU) wall?",
+"CIM-21":"How much does the vapor retarder overlap and extend up the wall in an unvented crawl space?",
+"FRM-1":"At what spacing are studs normally placed in a wood wall?",
+"FRM-2":"How far must the joints of the double top plate be offset?",
+"FRM-3":"What is the maximum unbraced height of a 2×4 stud in a bearing wall?",
+"FRM-4":"What is installed if a pipe cuts more than 50% of the width of the top plate?",
+"FRM-5":"At what interval is fireblocking required in concealed wall spaces, besides at floors and ceilings?",
+"FRM-6":"What material is accepted for fireblocking?",
+"FRM-7":"Into areas of what maximum size is a floor-ceiling assembly divided with draftstopping?",
+"FRM-8":"What header can an opening up to 8 ft wide have in a non-bearing wall?",
+"FRM-9":"How must floor joists under a parallel bearing wall be installed?",
+"FRM-10":"What is the minimum lap for joists that meet over a support?",
+"FRM-11":"At what interval is bridging (cross bracing or blocking) required for joists deeper than 2×12?",
+"FRM-12":"What is the minimum size of the ridge board?",
+"FRM-13":"What is the minimum thickness of hip and valley rafters?",
+"FRM-14":"Where and at what spacing are collar ties installed?",
+"FRM-15":"What is the maximum depth of the notch at the end of a rafter (birdsmouth)?",
+"FRM-16":"Can a prefabricated truss be cut or drilled?",
+"FRM-17":"What is the nailing schedule for ⅜ to ½ in wall sheathing (OSB or plywood)?",
+"FRM-18":"What is used to attach a deck ledger to the house?",
+"FRM-19":"What is the minimum depth of deck footings?",
+"FRM-20":"What mark must structural lumber have?",
+"FRM-21":"How is a cripple wall taller than 4 ft treated?",
+"FRM-22":"How is the span of a rafter measured?",
+"FRM-23":"What is used to keep rafters from pushing the walls apart?",
+"FRM-24":"Above what uplift force are hurricane ties required?",
+"FRM-25":"What maximum moisture content does the \"S-DRY\" stamp on lumber indicate?",
+"FRM-26":"How can an I-joist be drilled?",
+"FRM-27":"At what joist spacing is 23/32 in tongue and groove subfloor normally used?",
+"TCH-1":"What underlayment is approved for use under asphalt shingles?",
+"TCH-2":"How far must the ice barrier extend from the eave?",
+"TCH-3":"Where is drip edge required on an asphalt shingle roof?",
+"TCH-4":"What is the minimum number of nails per asphalt strip shingle?",
+"TCH-5":"How far must asphalt shingle nails penetrate the roof deck?",
+"TCH-6":"What is the minimum size of each piece of step flashing against a wall?",
+"TCH-7":"What is the minimum width of the metal in an open valley for asphalt shingles?",
+"TCH-8":"Where is kickout flashing required?",
+"TCH-9":"From what chimney width is a cricket required behind it?",
+"TCH-10":"What is the minimum slope of a standing seam metal roof?",
+"TCH-11":"What is the minimum slope for clay or concrete tile?",
+"TCH-12":"What is the minimum slope for wood shakes?",
+"TCH-13":"What is the minimum slope of a built-up roof (asphalt and gravel)?",
+"TCH-14":"On what type of deck are asphalt shingles installed?",
+"TCH-15":"With the 1/300 ventilation option, what is the maximum distance below the ridge for the upper vents?",
+"TCH-16":"What minimum air space is left between insulation and roof sheathing at eave vents?",
+"TCH-17":"What is the minimum slope for mineral-surfaced roll roofing?",
+"TCH-18":"How much does single-layer underlayment under asphalt shingles overlap?",
+"TCH-19":"What is the highest fire-resistance classification for roof coverings?",
+"TCH-20":"What is the minimum skylight curb height on a roof with a slope less than 3:12?",
+"TCH-21":"What is installed together with base flashing where a chimney meets the roof?",
+"EXT-1":"What minimum water-resistive barrier (WRB) goes behind siding?",
+"EXT-2":"How much does felt or WRB overlap on the wall, horizontally and vertically?",
+"EXT-3":"Is flashing required around doors and windows?",
+"EXT-4":"What is the minimum clearance from grade for wood or fiber cement siding?",
+"EXT-5":"What is the minimum overlap of fiber cement lap siding?",
+"EXT-6":"How is vinyl siding nailed correctly?",
+"EXT-7":"What minimum air space is left between brick veneer and the wall?",
+"EXT-8":"At what spacing and what size are weep holes in brick veneer?",
+"EXT-9":"What is the maximum area of brick veneer each tie can support?",
+"EXT-10":"What is the total thickness of 3-coat stucco over metal lath?",
+"EXT-11":"What is the minimum height above the earth for the stucco weep screed?",
+"EXT-12":"What barrier goes behind stucco over wood-based sheathing?",
+"EXT-13":"What are soffit vents for?",
+"EXT-14":"What does an operable window need when its sill is less than 24 in above the floor and more than 72 in above grade?",
+"EXT-15":"What does an exterior wall less than 5 ft from the property line require?",
+"EXT-16":"Are eaves allowed less than 2 ft from the property line?",
+"EXT-17":"What is the minimum bearing for steel lintels over openings in brick veneer?",
+"EXT-18":"What barrier goes behind adhered manufactured stone?",
+"EXT-19":"What type of fasteners are used for exterior siding?",
+"EXT-20":"Why does vinyl siding need a water-resistive barrier behind it?",
+"MAS-1":"What is the nominal size of a standard concrete block (CMU)?",
+"MAS-2":"What is the standard thickness of a mortar joint?",
+"MAS-3":"What type of mortar has the highest compressive strength?",
+"MAS-4":"At how many days is the design strength of concrete (f′c) normally tested?",
+"MAS-5":"How much entrained air does concrete exposed to freezing have?",
+"MAS-6":"What is the diameter of a #4 rebar?",
+"MAS-7":"How deep must a control joint in a slab be?",
+"MAS-8":"At about what spacing are control joints placed in a 4 in slab?",
+"MAS-9":"What is the minimum number of days concrete should be kept moist to cure?",
+"MAS-10":"What is the minimum thickness of a masonry fireplace hearth?",
+"MAS-11":"What is the minimum depth of a fireplace firebox?",
+"MAS-12":"What clearance is required between a masonry chimney and combustible materials at the front and sides?",
+"MAS-13":"What clearance to combustibles does a masonry chimney located entirely outside the house need?",
+"MAS-14":"Below what temperature is it considered cold weather for placing concrete?",
+"MAS-15":"What does the slump test measure?",
+"MAS-16":"How much do units overlap in a running bond?",
+"SOL-1":"How wide must firefighter access pathways be on a roof with solar panels?",
+"SOL-2":"What setback from the ridge do panels need if they cover 33% or less of the roof, without sprinklers?",
+"SOL-3":"After rapid shutdown is activated, to what voltage and within what time do conductors outside the array drop?",
+"SOL-4":"What is the maximum voltage of a PV system on a one- or two-family dwelling?",
+"SOL-5":"How is the maximum current of a PV source circuit calculated?",
+"SOL-6":"What does the 120% rule say about connecting a PV system to the panel?",
+"SOL-7":"From what voltage is arc-fault protection required on DC PV circuits?",
+"SOL-8":"What requirement must solar modules and the racking system meet?",
+"SOL-9":"What must be checked before installing panels on an existing roof?",
+"SOL-10":"Where is the PV system disconnect installed?",
+"SOL-11":"What is done with the metal frames of PV modules?",
+"SOL-12":"What label is placed at the service when the system has rapid shutdown?",
+"SOL-13":"In what locations of a dwelling are batteries (energy storage systems) NOT allowed?",
+"ENE-1":"What determines the minimum insulation values for a house?",
+"ENE-2":"What is the minimum ceiling or attic insulation in climate zones 4 to 8 (IECC 2021)?",
+"ENE-3":"What is the minimum insulation for a wood-frame wall in climate zone 3 (IECC 2021)?",
+"ENE-4":"What is the maximum solar heat gain coefficient (SHGC) of windows in zones 2 and 3?",
+"ENE-5":"What is the maximum air leakage in the blower door test in zones 3 to 8?",
+"ENE-6":"At what pressure is the blower door test performed?",
+"ENE-7":"What minimum insulation do hot water pipes need?",
+"ENE-8":"What type of thermostat does each heating and cooling system need?",
+"ENE-9":"What percentage of permanent light fixtures must be high-efficacy (IECC 2021)?",
+"ENE-10":"How must the attic access hatch be finished?",
+"ENE-11":"What type of recessed light fixtures are used in an insulated ceiling?",
+"ENE-12":"Where is the home's insulation and efficiency certificate posted?",
+"ENE-13":"In which zones is a Class I or II vapor retarder required on the interior side of walls?",
+"ENE-14":"What is the maximum U-factor of windows in zones 5 to 8 (IECC 2021)?",
+"ENE-15":"When is the duct leakage test not required?",
+"ENE-16":"How must the air barrier be placed relative to the insulation?",
+"ENE-17":"What must wood-burning fireplaces in new homes have to meet the energy code?",
+"ENE-18":"What alternative energy compliance path is based on a HERS rating?",
+"ENE-19":"What insulation does a basement wall need in climate zone 4 (IECC 2021)?",
+"DRY-1":"What is the maximum spacing of ½ in drywall screws on a ceiling?",
+"DRY-2":"What is the maximum spacing of drywall nails on a wall?",
+"DRY-3":"How far must a Type W drywall screw penetrate into wood?",
+"DRY-4":"What is the most common thickness of fire-resistant Type X drywall?",
+"DRY-5":"To what minimum height is a shower wall finished with a nonabsorbent material?",
+"DRY-6":"What backer is approved for tile on shower walls?",
+"DRY-7":"What minimum thinset coverage is required under tile in wet areas?",
+"DRY-8":"What drywall finish level is used on walls with critical lighting or glossy paint?",
+"DRY-9":"What is the maximum flame spread index for interior wall and ceiling finishes?",
+"DRY-10":"What must foam plastic insulation inside the house be covered with?",
+"DRY-11":"How far above the threshold must a site-built shower pan liner extend?",
+"DRY-12":"What slope must a shower floor have toward the drain?",
+"DRY-13":"How are drywall sheets preferably installed on a ceiling?",
+"FIR-1":"What standard is used to design automatic sprinklers in one- and two-family dwellings?",
+"FIR-2":"At what temperature does an ordinary-temperature residential sprinkler activate?",
+"FIR-3":"What is the minimum duration of the water supply for residential sprinklers?",
+"FIR-4":"What fire resistance does the common wall between sprinklered townhouses need?",
+"FIR-5":"What fire resistance does the separation between units of a non-sprinklered duplex need?",
+"FIR-6":"What is the minimum distance from a cooking appliance for a photoelectric smoke alarm?",
+"FIR-7":"What is the minimum distance from the door of a bathroom with a tub or shower for a smoke alarm?",
+"FIR-8":"How are smoke alarms powered in new construction?",
+"FIR-9":"How are pipe and cable penetrations sealed in fire-rated walls?",
+"FIR-10":"What class of extinguisher is used on fires in energized electrical equipment?",
+"FIR-11":"How far from the ceiling is a wall-mounted smoke alarm placed?",
+"FIR-12":"Where can residential sprinklers be omitted (P2904)?",
+"FIR-13":"What is the correct method for using an extinguisher?",
+"FIR-14":"What else must the door between the garage and the house have under IRC 2021?",
+"MITA-1":"What is Category 1 water under IICRC S500?",
+"MITA-2":"What category is water from a river flood or sewage?",
+"MITA-3":"What can make the water category get worse?",
+"MITA-4":"What does Class 4 water damage refer to under IICRC?",
+"MITA-5":"What is done with drywall wet with Category 3 water?",
+"MITA-6":"At what height is the drywall flood cut normally made?",
+"MITA-7":"What instrument measures air temperature and relative humidity?",
+"MITA-8":"What type of dehumidifier works best at low temperatures?",
+"MITA-9":"How many air movers are recommended for wet walls?",
+"MITA-10":"When is drying considered complete?",
+"MITA-11":"How soon can mold start to grow after water damage?",
+"MITA-12":"According to the EPA, what area of mold can an owner normally clean without a professional?",
+"MITA-13":"What is mold Condition 3 under IICRC S520?",
+"MITA-14":"How is containment maintained during mold remediation?",
+"MITA-15":"What is the minimum respiratory protection for mold work?",
+"MITA-16":"What indoor relative humidity is recommended to prevent mold?",
+"MITV-1":"What is the most wind-resistant roof-to-wall connection in a mitigation inspection?",
+"MITV-2":"What roof shape best resists hurricanes?",
+"MITV-3":"What is a secondary water resistance (SWR) barrier on a roof?",
+"MITV-4":"What roof deck nailing best resists wind uplift?",
+"MITV-5":"What standards are used to test hurricane protection for windows and doors?",
+"MITV-6":"What is the wind-borne debris region?",
+"MITV-7":"What requirement must garage doors meet in hurricane zones?",
+"MITV-8":"How long is a wind mitigation inspection form valid in Florida?",
+"MITV-9":"What is gable end bracing for?",
+"MITR-1":"What is the radon action level recommended by the EPA?",
+"MITR-2":"What is radon?",
+"MITR-3":"What is the most common radon mitigation method?",
+"MITR-4":"Where must the pipe of a radon system discharge?",
+"MITR-5":"Where is the fan of a radon system installed?",
+"MITR-6":"What layer goes under the slab in radon-resistant construction?",
+"MITR-7":"When is the radon test done after mitigation is installed?",
+"MITR-8":"According to the EPA, among whom is radon the leading cause of lung cancer?",
+"MITP-1":"From what area of disturbed interior paint does the RRP rule apply?",
+"MITP-2":"What practice is prohibited under the RRP rule?",
+"MITP-3":"What is used to verify final cleaning on an RRP job?",
+"MITP-4":"How long are the records of an RRP job kept?",
+"MITP-5":"What percentage of asbestos must a material contain to be an asbestos-containing material (ACM)?",
+"MITP-6":"What does it mean for asbestos to be friable?",
+"MITP-7":"What must be done before demolishing or renovating a building that might contain asbestos?",
+"IBCG-1":"In what occupancy group is a restaurant with 50 or more occupants classified?",
+"IBCG-2":"In what occupancy group is an office classified?",
+"IBCG-3":"In what occupancy group is a retail store classified?",
+"IBCG-4":"In what group is a warehouse with moderate-hazard goods classified?",
+"IBCG-5":"What occupancy group is an apartment building?",
+"IBCG-6":"What occupancy group is a K–12 school?",
+"IBCG-7":"What occupancy group is a hospital?",
+"IBCG-8":"How is a meeting room with fewer than 50 occupants inside an office classified?",
+"IBCG-9":"Which construction type is the most fire-resistant?",
+"IBCG-10":"What characterizes Type III construction?",
+"IBCG-11":"What construction type is heavy timber and mass timber?",
+"IBCG-12":"What is the difference between a fire wall and a fire barrier?",
+"IBCG-13":"How far must a fire wall parapet extend above the roof?",
+"IBCG-14":"What minimum live load is used for an office floor?",
+"IBCG-15":"What minimum slope does a low-slope commercial membrane roof need?",
+"IBCG-16":"What is required in addition to primary drains on a roof with parapets?",
+"IBCG-17":"What work requires special inspections in a commercial building?",
+"IBCE-1":"What is the occupant load factor for business (office) areas?",
+"IBCE-2":"What is the occupant load factor for an unconcentrated assembly area with tables and chairs?",
+"IBCE-3":"What is the occupant load factor for a mercantile (sales) area?",
+"IBCE-4":"How many exits are required on a floor with 501 to 1,000 occupants?",
+"IBCE-5":"What minimum separation must two exits have in a non-sprinklered building?",
+"IBCE-6":"What is the minimum width of a corridor serving 50 or more occupants?",
+"IBCE-7":"What is the maximum length of a dead-end corridor in a sprinklered office building?",
+"IBCE-8":"What is the maximum exit access travel distance in a sprinklered office?",
+"IBCE-9":"What is the minimum clear width of an egress door and the maximum width of each leaf?",
+"IBCE-10":"From how many occupants must an egress door swing in the direction of egress travel?",
+"IBCE-11":"When is panic hardware required on egress doors?",
+"IBCE-12":"What are the maximum riser height and minimum tread depth of a commercial stair?",
+"IBCE-13":"What is the minimum width of a commercial exit stair serving 50 or more occupants?",
+"IBCE-14":"What is the minimum guard height in commercial buildings?",
+"IBCE-15":"What fire rating does an enclosed exit stairway connecting 4 or more stories need?",
+"IBCE-16":"What is the minimum illumination required along the means of egress?",
+"IBCE-17":"How long must means of egress emergency lighting last?",
+"IBCE-18":"What is the minimum letter height on an EXIT sign?",
+"ADA-1":"What is the minimum clear width of an accessible route?",
+"ADA-2":"What is the maximum slope of an accessible ramp?",
+"ADA-3":"What is the maximum rise of a ramp run before a landing?",
+"ADA-4":"From what rise does a ramp need handrails?",
+"ADA-5":"What is the minimum diameter of a wheelchair turning space?",
+"ADA-6":"At what height is the hardware of an accessible door installed?",
+"ADA-7":"What is the maximum threshold height at an accessible door?",
+"ADA-8":"At what height are grab bars installed next to the toilet?",
+"ADA-9":"How far from the side wall is the centerline of an accessible toilet?",
+"ADA-10":"What is the unobstructed forward reach range?",
+"ADA-11":"What knee clearance is required under an accessible lavatory?",
+"ADA-12":"How far may an object protrude from the wall between 27 and 80 in high on an accessible route?",
+"ADA-13":"For every how many accessible parking spaces must one be van-accessible?",
+"ADA-14":"How wide is a van-accessible space with a 60 in access aisle?",
+"ADA-15":"At what height must accessible dining surfaces be?",
+"IPCC-1":"What is used to calculate the number of plumbing fixtures in a commercial building?",
+"IPCC-2":"Up to how many total occupants is a single unisex restroom allowed?",
+"IPCC-3":"What is the maximum travel distance to restrooms for employees and customers?",
+"IPCC-4":"What is required in a restaurant for greasy kitchen waste water?",
+"IPCC-5":"What backflow device is used on a high-hazard (contamination) connection?",
+"IPCC-6":"To what maximum temperature is water at public lavatories limited?",
+"IPCC-7":"What temperature must the water at an emergency eyewash station be?",
+"IPCC-8":"How is the trap seal of a floor drain that rarely gets water protected?",
+"IPCC-9":"How is a commercial dishwasher or ice machine connected to the drain?",
+"IPCC-10":"What is the minimum size of an air gap on an indirect waste?",
+"IPCC-11":"What type of toilet and seat is installed in public restrooms?",
+"IPCC-12":"What is the maximum flush volume of a urinal?",
+"IPCC-13":"What is the maximum flow rate of a public lavatory faucet?",
+"IPCC-14":"What is required in an auto repair shop for water from floor drains?",
+"IPCC-15":"What type of sink is normally required in most commercial buildings for cleaning?",
+"NEC-1":"What working space depth is required in front of a 480 V panel with exposed live parts on one side and ground on the other (Condition 2)?",
+"NEC-2":"When are two entrances to the working space of electrical equipment required?",
+"NEC-3":"How is overcurrent protection sized for a circuit with continuous load?",
+"NEC-4":"What is the maximum recommended voltage drop on a branch circuit?",
+"NEC-5":"What is the maximum fill percentage of a conduit with more than two conductors?",
+"NEC-6":"How far from the box and at what interval is EMT secured?",
+"NEC-7":"What is the maximum total degrees of bends allowed between pull points in a conduit?",
+"NEC-8":"When is an expansion fitting required on PVC conduit?",
+"NEC-9":"What is the minimum copper equipment grounding conductor size for a 100 A breaker?",
+"NEC-10":"Which NEC article covers emergency systems?",
+"NEC-11":"What is the maximum distance from rooftop HVAC equipment to a receptacle?",
+"NEC-12":"What color identifies the high leg of a 4-wire delta system?",
+"NEC-13":"What label is required on equipment that may need energized work?",
+"NEC-14":"What must be marked on the service equipment of a commercial building?",
+"NEC-15":"At what percentage of rated current is the overload protection of a motor with a 1.15 service factor set?",
+"NEC-16":"How are motor branch-circuit conductors sized?",
+"NEC-17":"Where is GFCI required in commercial buildings?",
+"IMCC-1":"What type of hood is required over commercial cooking appliances that produce grease?",
+"IMCC-2":"What is the minimum slope of a horizontal grease duct toward the hood?",
+"IMCC-3":"What is the minimum material for a grease duct?",
+"IMCC-4":"What clearance to combustibles does a grease duct without a listed enclosure need?",
+"IMCC-5":"What is the minimum height above the roof where a grease exhaust terminates?",
+"IMCC-6":"When are smoke detectors required in the return of an air system?",
+"IMCC-7":"What is installed where a duct penetrates a fire-rated barrier?",
+"IMCC-8":"What is required if mechanical equipment is less than 10 ft from the roof edge?",
+"IMCC-9":"When is a permanent ladder required to reach rooftop equipment?",
+"IMCC-10":"What safety device does a steam or hot water boiler require?",
+"IMCC-11":"What standard is used to calculate outdoor ventilation air in a commercial building?",
+"IMCC-12":"What standard governs refrigeration machinery rooms?",
+"IECC-1":"What alternative standard can be used to comply with the commercial energy code?",
+"IECC-2":"Where are occupancy sensors required for lighting?",
+"IECC-3":"What lighting control is required in areas near windows and skylights?",
+"IECC-4":"What maximum percentage of the wall can be windows (vertical fenestration) under the prescriptive path?",
+"IECC-5":"What is the maximum power of an EXIT sign per face?",
+"IECC-6":"What is required after installing mechanical and lighting systems in commercial buildings?",
+"IECC-7":"What is a vestibule at a commercial building entrance for?",
+"IECC-8":"What equipment allows cooling with outdoor air when it is cool?",
+"IECC-9":"What percentage of office receptacles must shut off automatically (IECC 2021)?",
+"IECC-10":"What is required in the envelope of a commercial building to control air leakage?",
+"FIRC-1":"What standard is used for automatic sprinklers in commercial buildings?",
+"FIRC-2":"What standard governs fire alarm systems?",
+"FIRC-3":"What standard governs sprinkler inspection, testing and maintenance?",
+"FIRC-4":"When are standpipes required in a building?",
+"FIRC-5":"What is the maximum travel distance to a Class A extinguisher in an ordinary hazard occupancy?",
+"FIRC-6":"At what maximum height is the top of an extinguisher of 40 lb or less mounted?",
+"FIRC-7":"What clearance is kept between sprinklers and stored material?",
+"FIRC-8":"What are the minimum width and clear height of a fire apparatus access road (fire lane)?",
+"FIRC-9":"What clear space is kept around a fire hydrant?",
+"FIRC-10":"When are sprinklers required in a restaurant (Group A-2)?",
+"FIRC-11":"What system protects a commercial kitchen hood against fire?",
+"FIRC-12":"What is a Knox box?",
+"FIRC-13":"How often, at minimum, are fire doors inspected?",
+"SOLC-1":"How wide is the perimeter firefighter pathway on a commercial roof with solar panels?",
+"SOLC-2":"What is the common maximum voltage of a commercial building PV system?",
+"SOLC-3":"What ground-fault protection do DC PV arrays require?",
+"SOLC-4":"Is rapid shutdown required on PV systems on commercial buildings?",
+"CALA-1":"How many cubic yards of concrete does a 20 × 30 ft slab, 4 in thick, need?",
+"CALA-2":"How many cubic yards does a continuous footing 100 ft long, 16 in wide and 8 in deep take?",
+"CALA-3":"How many cubic yards of concrete does a round column 12 in in diameter and 10 ft tall take?",
+"CALA-4":"How many cubic yards of gravel are needed to cover 10 × 10 ft, 6 in thick?",
+"CALA-5":"How many 8 × 8 × 16 in blocks are needed for a wall 40 ft long and 8 ft high?",
+"CALM-1":"How many board feet are in one 2 × 10 that is 16 ft long?",
+"CALM-2":"How many board feet are in 10 pieces of 2 × 4 × 8 ft?",
+"CALM-3":"How many studs at 16 in on center does a 24 ft wall need, not counting corners or openings?",
+"CALM-4":"A roof rises 5 ft over a 15 ft run. What is its pitch?",
+"CALM-5":"How long is a rafter with a 12 ft run and a 6:12 pitch, without overhang?",
+"CALM-6":"A gable roof has two planes of 40 × 20 ft each. How many roofing squares is it?",
+"CALM-7":"How many 4 × 8 ft drywall sheets are needed for the walls of a 12 × 14 ft room with 8 ft walls?",
+"CALM-8":"How many gallons of paint do you need for 1,400 sq ft, two coats, if one gallon covers 350 sq ft?",
+"CALM-9":"To square a corner with the 3-4-5 method, if you measure 6 ft on one side and 8 ft on the other, what should the diagonal be?",
+"CALM-10":"How much do 500 board feet of lumber cost at $1.20 per board foot?",
+"CALS-1":"What minimum ramp length is needed to rise 24 in at a 1:12 slope?",
+"CALS-2":"A stair has a total rise of 105 in and a maximum riser of 7¾ in. What is the minimum number of risers?",
+"CALS-3":"What is the occupant load of a 15,000 sq ft gross office (150 sq ft per occupant)?",
+"CALS-4":"What is the occupant load of a 3,000 sq ft net assembly room with tables and chairs (15 sq ft per occupant)?",
+"CALS-5":"What stair width results from multiplying 300 occupants by 0.3 in per occupant?",
+"CALS-6":"What percentage is a 1:12 slope?",
+"CALE-1":"With 120 V and a 10 ohm resistance, how many amps flow?",
+"CALE-2":"How many amps does a 1,500 W heater draw at 120 V?",
+"CALE-3":"How many watts does a 240 V, 30 A circuit deliver?",
+"CALE-4":"What minimum breaker does a 16 A continuous load need?",
+"CALE-5":"How many volts is a 3% drop on a 120 V circuit?",
+"CALE-6":"How many kWh does 1,000 W equipment use running 5 hours?",
+"CALP-1":"How much does a 40 ft drain pipe drop at ¼ in per foot?",
+"CALP-2":"What pressure in psi does a 100 ft column of water produce?",
+"CALP-3":"How many BTU per hour are 3 tons of air conditioning?",
+"CALP-4":"How many BTU are needed to heat 40 gallons of water by 60 °F?",
+"CALP-5":"How many cfm are needed for 6 air changes per hour in a 20 × 30 ft room with a 10 ft ceiling?",
+"CALN-1":"A job costs $10,000. With a 25% markup, what is the selling price?",
+"CALN-2":"A job costs $10,000 and you want a 20% profit margin. At what price do you sell it?",
+"CALN-3":"You sell a job for $50,000 that cost you $40,000. What is your gross margin?",
+"CALN-4":"On an $80,000 contract with 10% retainage, how much money is withheld?",
+"CALN-5":"How much FICA (Social Security and Medicare) does the employer pay on $1,000 of wages?",
+"CALN-6":"A $50,000 truck is depreciated straight-line over 5 years with no salvage value. How much is the depreciation per year?",
+"CALN-7":"How much simple interest do you pay on a $10,000 loan at 6% per year for 2 years?"};
+</script>
+<script>
 {
 const CATS=[
  {id:"IRC",tab:"IRC",name:"IRC · Edificación (código residencial)",t:"R",c:"var(--cIRC)"},
@@ -504,6 +1251,7 @@ const CATS=[
  {id:"IMCC",tab:"IMC",name:"IMC · Mecánica comercial",t:"C",c:"#7a4fc9"},
  {id:"IECC",tab:"IECC",name:"IECC · Energía comercial",t:"C",c:"#3f9b5a"},
  {id:"FIRC",tab:"FIR",name:"FIR · Incendios comercial (NFPA / IFC)",t:"C",c:"#c62828"},
+ {id:"CAL",tab:"CÁLCULOS",name:"CAL · Cálculos de examen",t:"B",c:"#455a64"},
  {id:"MIT",tab:"MIT",name:"MIT · Mitigación",t:"B",c:"var(--cMIT)"},
  {id:"OSHA",tab:"OSHA",name:"OSHA · Seguridad en obra",t:"B",c:"var(--cOSHA)"},
  {id:"NEG",tab:"NEG",name:"NEG · Negocio y leyes",t:"B",c:"var(--cNEG)"}
@@ -1143,26 +1891,82 @@ SOLC:[
 ["¿Cuál es el voltaje máximo común de un sistema FV comercial en edificios?",["600 V","1,000 V","5,000 V","13,800 V"],1,"NEC 690.7","En edificios comerciales se permite hasta 1,000 V (más solo en casos especiales)."],
 ["¿Qué protección requieren los arreglos FV de CD contra fallas a tierra?",["Ninguna","Protección contra falla a tierra (GFP) de CD","Solo fusibles","Solo pararrayos"],1,"NEC 690.41(B)","Los arreglos FV de CD llevan protección contra falla a tierra que interrumpe y avisa."],
 ["¿Se requiere apagado rápido (rapid shutdown) en sistemas FV sobre edificios comerciales?",["No","Sí, igual que en viviendas","Solo en hospitales","Solo en el suelo"],1,"NEC 690.12","Aplica a sistemas FV en o sobre cualquier edificio."]
+],
+CALA:[
+["¿Cuántas yardas cúbicas de concreto necesita una losa de 20 × 30 pies y 4 pulg de espesor?",["5.6 yd³","7.4 yd³","9.9 yd³","22.2 yd³"],1,"Fórmula: largo × ancho × espesor ÷ 27","20 × 30 × (4 ÷ 12) = 200 pies³. 200 ÷ 27 = 7.4 yd³. Siempre pasa las pulgadas a pies y divide entre 27 para tener yardas."],
+["¿Cuántas yardas cúbicas lleva una zapata corrida de 100 pies de largo, 16 pulg de ancho y 8 pulg de profundidad?",["9.9 yd³","2.5 yd³","4.4 yd³","3.3 yd³"],3,"Fórmula: largo × ancho × alto ÷ 27","100 × (16 ÷ 12) × (8 ÷ 12) = 88.9 pies³. 88.9 ÷ 27 = 3.3 yd³."],
+["¿Cuántas yardas cúbicas de concreto lleva una columna redonda de 12 pulg de diámetro y 10 pies de alto?",["3.14 yd³","1.05 yd³","0.87 yd³","0.29 yd³"],3,"Fórmula: π × radio² × alto ÷ 27","Radio = 0.5 pies. 3.1416 × 0.5² × 10 = 7.85 pies³. 7.85 ÷ 27 = 0.29 yd³."],
+["¿Cuántas yardas cúbicas de grava se necesitan para cubrir 10 × 10 pies con 6 pulg de espesor?",["5.6 yd³","0.9 yd³","1.85 yd³","2.2 yd³"],2,"Fórmula: largo × ancho × espesor ÷ 27","10 × 10 × 0.5 = 50 pies³. 50 ÷ 27 = 1.85 yd³."],
+["¿Cuántos bloques de 8 × 8 × 16 pulg se necesitan para un muro de 40 pies de largo y 8 pies de alto?",["320","400","360","284"],2,"Regla: 1.125 bloques por pie²","40 × 8 = 320 pies². Cada bloque cubre 0.89 pies², o sea 1.125 bloques por pie². 320 × 1.125 = 360 bloques (sin desperdicio)."]
+],
+CALM:[
+["¿Cuántos pies tabla (board feet) tiene una pieza de 2 × 10 de 16 pies?",["320 BF","32 BF","20 BF","26.7 BF"],3,"Fórmula: grueso (pulg) × ancho (pulg) × largo (pies) ÷ 12","2 × 10 × 16 ÷ 12 = 26.7 pies tabla. Se usan las medidas nominales."],
+["¿Cuántos pies tabla hay en 10 piezas de 2 × 4 de 8 pies?",["80 BF","53.3 BF","64 BF","32 BF"],1,"Fórmula: grueso × ancho × largo ÷ 12 × piezas","2 × 4 × 8 ÷ 12 = 5.33 BF por pieza. 5.33 × 10 = 53.3 BF."],
+["¿Cuántos montantes (studs) a 16 pulg al centro lleva una pared de 24 pies, sin contar esquinas ni aberturas?",["16","18","24","19"],3,"Fórmula: largo en pulg ÷ separación + 1","24 × 12 = 288 pulg. 288 ÷ 16 = 18 espacios. Se suma 1 para cerrar el último: 19 montantes."],
+["Un techo sube 5 pies en una corrida de 15 pies. ¿Qué pendiente tiene?",["6:12","3:12","5:12","4:12"],3,"Fórmula: subida ÷ corrida × 12","5 ÷ 15 = 0.333. 0.333 × 12 = 4. La pendiente es 4 en 12."],
+["¿Qué largo tiene un cabio (rafter) con corrida de 12 pies y pendiente 6:12, sin alero?",["14.7 pies","18.0 pies","12.0 pies","13.4 pies"],3,"Teorema de Pitágoras: √(corrida² + subida²)","Subida = 12 × 6 ÷ 12 = 6 pies. √(12² + 6²) = √180 = 13.4 pies."],
+["Un techo tiene dos aguas de 40 × 20 pies cada una. ¿Cuántos cuadros (squares) de techo son?",["160","32","16","8"],2,"1 cuadro (square) = 100 pies²","2 × 40 × 20 = 1,600 pies². 1,600 ÷ 100 = 16 cuadros, sin contar desperdicio."],
+["¿Cuántas hojas de drywall de 4 × 8 pies se necesitan para las paredes de un cuarto de 12 × 14 pies con 8 pies de alto?",["10","13","16","18"],1,"Fórmula: perímetro × alto ÷ 32","Perímetro = 2 × (12 + 14) = 52 pies. 52 × 8 = 416 pies². 416 ÷ 32 = 13 hojas, sin restar puertas ni ventanas."],
+["¿Cuántos galones de pintura necesitas para 1,400 pies² a dos manos si un galón cubre 350 pies²?",["4","10","8","6"],2,"Fórmula: área × manos ÷ cobertura","1,400 × 2 = 2,800 pies². 2,800 ÷ 350 = 8 galones."],
+["Para escuadrar una esquina con el método 3-4-5, si mides 6 pies en un lado y 8 en el otro, ¿cuánto debe medir la diagonal?",["14 pies","10 pies","12 pies","9 pies"],1,"Teorema de Pitágoras (3-4-5)","6-8-10 es el doble de 3-4-5. √(6² + 8²) = √100 = 10 pies. Si mide 10, la esquina está a 90°."],
+["¿Cuánto cuestan 500 pies tabla de madera a $1.20 por pie tabla?",["$500","$1,200","$420","$600"],3,"Fórmula: cantidad × precio unitario","500 × $1.20 = $600."]
+],
+CALS:[
+["¿Qué largo mínimo de rampa se necesita para subir 24 pulg con pendiente de 1:12?",["2 pies","24 pies","12 pies","30 pies"],1,"ADA 405.2 · Fórmula: subida × 12","24 × 12 = 288 pulg. 288 ÷ 12 = 24 pies de rampa (sin contar descansos)."],
+["Una escalera tiene 105 pulg de altura total y contrahuella máxima de 7¾ pulg. ¿Cuántas contrahuellas necesita como mínimo?",["14","12","13","15"],0,"IRC R311.7.5.1 · Fórmula: altura ÷ contrahuella máx, redondeando hacia arriba","105 ÷ 7.75 = 13.5. Se redondea hacia arriba: 14 contrahuellas de 7½ pulg cada una (105 ÷ 14 = 7.5)."],
+["¿Cuál es la carga de ocupantes de una oficina de 15,000 pies² brutos (150 pies² por ocupante)?",["150","50","100","1,000"],2,"IBC Tabla 1004.5 · Fórmula: área ÷ factor","15,000 ÷ 150 = 100 ocupantes."],
+["¿Cuál es la carga de ocupantes de un salón de reuniones de 3,000 pies² netos con mesas y sillas (15 pies² por ocupante)?",["300","45","200","450"],2,"IBC Tabla 1004.5 · Fórmula: área ÷ factor","3,000 ÷ 15 = 200 ocupantes."],
+["¿Qué ancho de escalera resulta de multiplicar 300 ocupantes por 0.3 pulg por ocupante?",["90 pulg","100 pulg","44 pulg","60 pulg"],0,"IBC 1005.3.1 · Fórmula: ocupantes × 0.3","300 × 0.3 = 90 pulg. El ancho final es el mayor entre este cálculo y el mínimo del código (44 pulg)."],
+["¿Qué porcentaje es una pendiente de 1:12?",["12 %","1.2 %","8.33 %","5 %"],2,"Fórmula: subida ÷ corrida × 100","1 ÷ 12 = 0.0833. × 100 = 8.33 %."]
+],
+CALE:[
+["Con 120 V y una resistencia de 10 ohmios, ¿cuántos amperios circulan?",["12 A","0.08 A","130 A","1,200 A"],0,"Ley de Ohm: I = V ÷ R","120 ÷ 10 = 12 amperios."],
+["¿Cuántos amperios consume un calentador de 1,500 W a 120 V?",["180 A","12.5 A","8 A","15 A"],1,"Fórmula de potencia: I = P ÷ V","1,500 ÷ 120 = 12.5 amperios."],
+["¿Cuántos watts entrega un circuito de 240 V y 30 A?",["270 W","3,600 W","8 W","7,200 W"],3,"Fórmula de potencia: P = V × I","240 × 30 = 7,200 watts."],
+["¿Qué breaker mínimo necesita una carga continua de 16 A?",["20 A","30 A","15 A","16 A"],0,"NEC 210.20(A) · Fórmula: carga continua × 125 %","16 × 1.25 = 20 A. Una carga continua dura 3 horas o más."],
+["¿Cuántos voltios es una caída de 3 % en un circuito de 120 V?",["3.6 V","0.36 V","4 V","12 V"],0,"NEC 210.19 nota informativa","120 × 0.03 = 3.6 voltios."],
+["¿Cuántos kWh consume un equipo de 1,000 W que trabaja 5 horas?",["5 kWh","50 kWh","5,000 kWh","0.2 kWh"],0,"Fórmula: kW × horas","1,000 W = 1 kW. 1 × 5 = 5 kWh."]
+],
+CALP:[
+["¿Cuánto baja un tubo de drenaje de 40 pies con pendiente de ¼ pulg por pie?",["4 pulg","2.5 pulg","40 pulg","10 pulg"],3,"IRC P3005.3 · Fórmula: largo × pendiente","40 × 0.25 = 10 pulg de caída."],
+["¿Qué presión en psi da una columna de agua de 100 pies?",["50 psi","100 psi","231 psi","43.3 psi"],3,"Regla: 1 psi = 2.31 pies de agua","100 ÷ 2.31 = 43.3 psi. También: 100 × 0.433 = 43.3 psi."],
+["¿Cuántos BTU por hora son 3 toneladas de aire acondicionado?",["30,000 BTU/h","3,000 BTU/h","36,000 BTU/h","12,000 BTU/h"],2,"Regla: 1 tonelada = 12,000 BTU/h","3 × 12,000 = 36,000 BTU/h."],
+["¿Cuántos BTU se necesitan para calentar 40 galones de agua 60 °F?",["48,000 BTU","≈ 8,000 BTU","2,400 BTU","≈ 20,000 BTU"],3,"Fórmula: galones × 8.34 lb × aumento de °F","40 × 8.34 × 60 = 20,016 BTU. Un galón de agua pesa 8.34 libras y 1 BTU sube 1 libra 1 °F."],
+["¿Cuántos cfm se necesitan para 6 cambios de aire por hora en un cuarto de 20 × 30 pies con 10 pies de alto?",["100 cfm","360 cfm","600 cfm","6,000 cfm"],2,"Fórmula: volumen × cambios ÷ 60","20 × 30 × 10 = 6,000 pies³. 6,000 × 6 ÷ 60 = 600 cfm."]
+],
+CALN:[
+["Un trabajo cuesta $10,000. Si le pones 25 % de markup, ¿cuál es el precio de venta?",["$12,500","$10,250","$13,333","$12,000"],0,"Fórmula: costo × (1 + markup)","10,000 × 1.25 = $12,500."],
+["Un trabajo cuesta $10,000 y quieres 20 % de margen de ganancia. ¿A qué precio lo vendes?",["$8,000","$10,200","$12,500","$12,000"],2,"Fórmula: costo ÷ (1 − margen)","10,000 ÷ 0.80 = $12,500. Un 25 % de markup da un 20 % de margen: no son lo mismo."],
+["Vendes un trabajo en $50,000 que te costó $40,000. ¿Cuál es tu margen bruto?",["25 %","10 %","20 %","80 %"],2,"Fórmula: (precio − costo) ÷ precio","(50,000 − 40,000) ÷ 50,000 = 0.20 = 20 %."],
+["En un contrato de $80,000 con 10 % de retención (retainage), ¿cuánto dinero te retienen?",["$10,000","$800","$72,000","$8,000"],3,"Fórmula: contrato × % de retención","80,000 × 0.10 = $8,000. Se paga al terminar y aceptar el trabajo."],
+["¿Cuánto paga el patrón de FICA (Seguro Social y Medicare) sobre $1,000 de salario?",["$153","$76.50","$14.50","$62"],1,"IRS: 6.2 % + 1.45 % = 7.65 %","1,000 × 0.0765 = $76.50. El empleado paga otro 7.65 %."],
+["Una camioneta de $50,000 se deprecia en línea recta en 5 años sin valor residual. ¿Cuánto se deprecia por año?",["$5,000","$12,500","$10,000","$50,000"],2,"Fórmula: (costo − residual) ÷ años","50,000 ÷ 5 = $10,000 por año."],
+["¿Cuánto interés simple pagas por un préstamo de $10,000 al 6 % anual durante 2 años?",["$1,236","$600","$120","$1,200"],3,"Fórmula: capital × tasa × tiempo","10,000 × 0.06 × 2 = $1,200."]
 ]
+
 };
 // Subtemas que van dentro de IRC, en orden de obra
-const SUBS={IRC:[["IRC","General"],["CIM","Cimentación"],["MAS","Concreto y mampostería"],["FRM","Framing"],["TCH","Techos (roofing)"],["EXT","Siding, soffit y exterior"],["DRY","Drywall y acabados"]],IBC:[["IBCG","Ocupación, construcción y estructura"],["IBCE","Salidas (egress)"],["ADA","Accesibilidad (ADA)"]],MIT:[["MITA","Agua y moho"],["MITV","Viento y huracanes"],["MITR","Radón"],["MITP","Plomo y asbesto"]]};
+const SUBS={IRC:[["IRC","General"],["CIM","Cimentación"],["MAS","Concreto y mampostería"],["FRM","Framing"],["TCH","Techos (roofing)"],["EXT","Siding, soffit y exterior"],["DRY","Drywall y acabados"]],CAL:[["CALA","Concreto y mampostería"],["CALM","Madera, techos y acabados"],["CALS","Escaleras, rampas y ocupantes"],["CALE","Electricidad"],["CALP","Plomería y mecánica"],["CALN","Negocio y finanzas"]],IBC:[["IBCG","Ocupación, construcción y estructura"],["IBCE","Salidas (egress)"],["ADA","Accesibilidad (ADA)"]],MIT:[["MITA","Agua y moho"],["MITV","Viento y huracanes"],["MITR","Radón"],["MITP","Plomo y asbesto"]]};
 const ALL=[],COUNT={};
 CATS.forEach(c=>{let n=0;(SUBS[c.id]||[[c.id,""]]).forEach(([src,sub])=>BANK[src].forEach((r,i)=>ALL.push({id:src+"-"+(i+1),cat:c.id,sub,n:++n,q:r[0],o:r[1],a:r[2],ref:r[3],ex:r[4]})));COUNT[c.id]=n});
 const $=i=>document.getElementById(i),L="ABCD";
 const KEY="simConstr1";
-let S={tipo:"R",cat:"ALL",cur:ALL[0].id,mode:"study",ans:{},order:null,q:""};
+let S={tipo:"R",fil:"all",flag:{},exam:null,en:false,cat:"ALL",cur:ALL[0].id,mode:"study",ans:{},order:null,q:""};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const enLine=x=>S.en&&window.EN&&EN[x.id]?`<p class="en" lang="en">${esc(EN[x.id])}</p>`:"";
 const catOn=c=>c.t==="B"||c.t===S.tipo;
 const onCats=()=>CATS.filter(catOn);
 function visible(){
  const ok=new Set(onCats().map(c=>c.id));
  let list=(S.order?S.order.map(i=>byId[i]).filter(Boolean):ALL.slice()).filter(x=>ok.has(x.cat));
  if(S.cat!=="ALL")list=list.filter(x=>x.cat===S.cat);
+ if(S.fil==="bad")list=list.filter(x=>S.ans[x.id]!=null&&S.ans[x.id]!==x.a);
+ else if(S.fil==="flag")list=list.filter(x=>S.flag[x.id]);
+ else if(S.fil==="new")list=list.filter(x=>S.ans[x.id]==null);
  if(S.q){const t=norm(S.q);list=list.filter(x=>norm(x.q+" "+x.o.join(" ")+" "+x.ref).includes(t))}
  return list;
 }
@@ -1173,7 +1977,7 @@ function tabs(){
 }
 function list(){
  const v=visible();
- if(!v.length){$("list").innerHTML='<p class="empty">No hay preguntas que coincidan con la búsqueda.</p>';return}
+ if(!v.length){$("list").innerHTML=`<p class="empty">${{bad:"No tienes errores aquí. ¡Bien hecho! Responde más preguntas en modo Práctica o haz un examen.",flag:"No has marcado preguntas. Abre una pregunta y toca ☆ Marcar para guardarla.",new:"Ya respondiste todas las preguntas de esta vista."}[S.fil]||"No hay preguntas que coincidan con la búsqueda."}</p>`;return}
  let html="",last=null;
  const groups=S.order?[{id:null,items:v}]:CATS.map(c=>({id:c.id,items:v.filter(x=>x.cat===c.id)})).filter(g=>g.items.length);
  groups.forEach(g=>{
@@ -1183,7 +1987,7 @@ function list(){
   let ls=null;
   html+=g.items.map(x=>{const a=S.ans[x.id];const st=a==null?"":a===x.a?"ok":"bad";
    const sh=g.id&&x.sub&&x.sub!==ls?`<div class="subh">${esc(x.sub)}</div>`:"";ls=x.sub;
-   return sh+`<button class="it" data-id="${x.id}" aria-current="${x.id===S.cur}"><span class="n">${x.cat}<br>${x.n}</span><span>${esc(x.q)}</span><span class="st ${st}"></span></button>`}).join("");
+   return sh+`<button class="it" data-id="${x.id}" aria-current="${x.id===S.cur}"><span class="n">${x.cat}<br>${x.n}</span><span>${esc(x.q)}${S.en&&window.EN&&EN[x.id]?`<span class="enl" lang="en">${esc(EN[x.id])}</span>`:""}</span><span class="st ${st}"></span></button>`}).join("");
  });
  $("list").innerHTML=html;
  const cur=$("list").querySelector('[aria-current=true]');if(cur)cur.scrollIntoView({block:"nearest"});
@@ -1196,7 +2000,8 @@ function show(){
  const c=CATS.find(k=>k.id===x.cat);
  $("chip").style.setProperty("--c",c.c);
  $("chip").querySelector("span").textContent=`${c.name}${x.sub?" · "+x.sub:""} · Pregunta ${x.n} de ${COUNT[x.cat]}`;
- $("qt").textContent=x.q;
+ $("qt").textContent=x.q;$("qen").innerHTML=enLine(x);
+ $("flag").setAttribute("aria-pressed",!!S.flag[x.id]);$("flag").textContent=S.flag[x.id]?"★ Marcada":"☆ Marcar";
  const a=S.ans[x.id],reveal=S.mode==="study"||a!=null;
  $("opts").innerHTML=x.o.map((o,i)=>{let k="";if(reveal&&i===x.a)k="ok";else if(a===i&&i!==x.a)k="bad";
   return `<button class="op ${k}" data-i="${i}" ${reveal?"disabled":""}><b>${L[i]}</b><span>${esc(o)}</span></button>`}).join("");
@@ -1204,6 +2009,7 @@ function show(){
  $("fig").innerHTML=reveal&&window.FIG?window.FIG(x):"";
  $("exT").textContent=(S.mode==="prac"&&a!=null?(a===x.a?"¡Correcto! ":"Incorrecto. La respuesta es "+L[x.a]+". "):"")+x.ex;
  $("exR").textContent="Sección: "+x.ref;
+ $("retry").hidden=!(S.mode==="prac"&&a!=null);
  const i=v.indexOf(x);$("prev").disabled=i<=0;$("next").disabled=i>=v.length-1;
 }
 function score(){
@@ -1211,7 +2017,7 @@ function score(){
  $("sOk").textContent=ok;$("sBad").textContent=ids.length-ok;$("sPct").textContent=ids.length?Math.round(ok*100/ids.length)+"%":"–";
 }
 function modeBtns(){$("mStudy").setAttribute("aria-pressed",S.mode==="study");$("mPrac").setAttribute("aria-pressed",S.mode==="prac")}
-function all(){if(S.tipo!=="C")S.tipo="R";if(S.cat!=="ALL"&&!onCats().some(c=>c.id===S.cat))S.cat="ALL";tabs();modeBtns();$("q").value=S.q;show();list();score();save();window.claude?.hot?.snapshot?.(()=>S)}
+function all(){if(S.tipo!=="C")S.tipo="R";S.flag=S.flag||{};S.fil=S.fil||"all";$("fil").value=S.fil;$("enB").setAttribute("aria-pressed",!!S.en);if(S.cat!=="ALL"&&!onCats().some(c=>c.id===S.cat))S.cat="ALL";tabs();modeBtns();$("q").value=S.q;show();list();score();save();window.claude?.hot?.snapshot?.(()=>S)}
 function move(d){const v=visible();const i=v.findIndex(x=>x.id===S.cur);const n=v[i+d];if(n){S.cur=n.id;all()}}
 function answer(i){const x=byId[S.cur];if(!x||S.mode==="study"||S.ans[x.id]!=null)return;S.ans[x.id]=i;all()}
 for(const [b,t] of [["tR","R"],["tC","C"]])$(b).addEventListener("click",()=>{if(S.tipo===t)return;S.tipo=t;S.cat="ALL";S.cur=(visible()[0]||{}).id;all();scrollTo(0,0)});
@@ -1245,6 +2051,80 @@ ib.addEventListener("click",async()=>{
  if(dp){dp.prompt();await dp.userChoice.catch(()=>{});dp=null;return}
  hp.innerHTML=(ios?"En iPhone o iPad: toca <b>Compartir</b> en Safari y luego <b>Agregar a pantalla de inicio</b>.":"Abre el menú del navegador (⋮ o …) y elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.")+'<button id="hclose">Cerrar</button>';
  hp.hidden=false;$("hclose").addEventListener("click",()=>{hp.hidden=true});
+});
+// ---------- Marcar, filtros y reintentar ----------
+$("fil").addEventListener("change",e=>{S.fil=e.target.value;S.cur=(visible()[0]||{}).id;all()});
+$("flag").addEventListener("click",()=>{const id=S.cur;if(S.flag[id])delete S.flag[id];else S.flag[id]=1;all()});
+$("retry").addEventListener("click",()=>{delete S.ans[S.cur];all()});
+// ---------- Ventanas extra ----------
+function openOv(id){$(id).hidden=false;document.body.classList.add("lock");$(id).scrollTop=0;$(id).querySelector(".x").focus()}
+function closeOv(id){$(id).hidden=true;if($("win").hidden&&$("pg").hidden&&$("xm").hidden)document.body.classList.remove("lock")}
+for(const id of ["pg","xm"]){$(id).querySelector(".x").addEventListener("click",()=>closeOv(id));$(id).addEventListener("click",e=>{if(e.target===$(id))closeOv(id)})}
+const pctCol=p=>p==null?"var(--line)":p>=70?"var(--ok)":"var(--bad)";
+function catStats(c){const xs=ALL.filter(x=>x.cat===c);const d=xs.filter(x=>S.ans[x.id]!=null);const ok=d.filter(x=>S.ans[x.id]===x.a).length;return{n:xs.length,d:d.length,ok,p:d.length?Math.round(ok*100/d.length):null}}
+function progress(){
+ const oc=onCats();let T={n:0,d:0,ok:0};
+ const rows=oc.map(c=>{const s=catStats(c.id);T.n+=s.n;T.d+=s.d;T.ok+=s.ok;return{c,s}});
+ const tp=T.d?Math.round(T.ok*100/T.d):null;
+ const row=(name,s,col)=>`<div class="pr"><b>${esc(name)}<small>${s.d} de ${s.n} respondidas · ${s.ok} correctas</small></b><span class="pc" style="color:${pctCol(s.p)}">${s.p==null?"–":s.p+"%"}</span><div class="tr"><i style="width:${s.d?s.d/s.n*100:0}%;background:${col}"></i><em title="70 %"></em></div></div>`;
+ const weak=rows.filter(r=>r.s.p!=null&&r.s.p<70).map(r=>r.c.tab);
+ $("pgB").innerHTML=`<p class="lg">Sección ${S.tipo==="C"?"comercial":"residencial"}. El número es tu % de acierto (verde: 70 % o más, que es lo que se pide para aprobar). La barra muestra cuántas preguntas has respondido.</p>`+
+  row("Total de la sección",{...T,p:tp},"var(--blk)")+rows.map(r=>row(r.c.name,r.s,r.c.c)).join("")+
+  (weak.length?`<p><b>Para repasar:</b> ${weak.join(", ")}. Usa “Ver: Mis errores” para practicar solo lo que fallaste.</p>`:"");
+ openOv("pg");
+}
+$("progB").addEventListener("click",progress);
+$("enB").addEventListener("click",()=>{S.en=!S.en;all();if(S.exam&&!$("xm").hidden)xmQ()});
+// ---------- Modo examen ----------
+let XT=null;
+const fmt=ms=>{const t=Math.max(0,Math.round(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+function xmSetup(){
+ const oc=onCats();
+ $("xmB").innerHTML=`<h2>Modo examen</h2><p class="lg">Como el examen real de licencia (PSI o Prometric): preguntas al azar, reloj corriendo y sin ver la respuesta hasta el final. Se aprueba con 70 %.</p>
+ <div class="fm"><label>Tema<select id="xC"><option value="ALL">Toda la sección ${S.tipo==="C"?"comercial":"residencial"}</option>${oc.map(c=>`<option value="${c.id}">${esc(c.name)} (${COUNT[c.id]})</option>`).join("")}</select></label>
+ <label>Número de preguntas<select id="xN"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label>
+ <label>Tiempo<select id="xT"><option value="2.4" selected>Como el examen real (≈ 2½ min por pregunta)</option><option value="1.5">Rápido (1½ min por pregunta)</option><option value="0">Sin límite</option></select></label>
+ <button class="big" id="xGo">Empezar examen</button></div>`;
+ $("xGo").addEventListener("click",()=>{
+  const c=$("xC").value,ok=new Set(oc.map(k=>k.id));let pool=ALL.filter(x=>c==="ALL"?ok.has(x.cat):x.cat===c).map(x=>x.id);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const ids=pool.slice(0,+$("xN").value),mpq=+$("xT").value;
+  S.exam={ids,ans:{},i:0,t0:Date.now(),end:mpq?Date.now()+Math.round(ids.length*mpq*60000):0};save();xmQ();
+ });
+}
+function xmQ(){
+ const X=S.exam,x=byId[X.ids[X.i]],a=X.ans[x.id],c=CATS.find(k=>k.id===x.cat),n=X.ids.length,done=Object.keys(X.ans).length;
+ $("xmB").innerHTML=`<div class="xh"><span>Pregunta ${X.i+1} de ${n} · ${done} respondidas</span><span id="xmT">${X.end?fmt(X.end-Date.now()):"Sin límite"}</span></div>
+ <div class="chip" style="--c:${c.c}"><i></i><span>${esc(c.name)}</span></div><h2 style="margin-top:8px">${esc(x.q)}</h2>${enLine(x)}
+ <div class="xo">${x.o.map((o,i)=>`<button class="op${a===i?" sel":""}" data-i="${i}"><b>${L[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>
+ <div class="nav"><button id="xP" ${X.i?"":"disabled"}>← Anterior</button><button id="xNx" class="go" ${X.i<n-1?"":"disabled"}>Siguiente →</button><button id="xEnd">Terminar examen</button></div>
+ <div class="grid" aria-label="Ir a pregunta">${X.ids.map((id,i)=>`<button data-j="${i}" class="${X.ans[id]!=null?"a":""}" aria-current="${i===X.i}">${i+1}</button>`).join("")}</div>`;
+ $("xmB").querySelector(".xo").addEventListener("click",e=>{const b=e.target.closest(".op");if(!b)return;X.ans[x.id]=+b.dataset.i;if(X.i<n-1)X.i++;save();xmQ()});
+ $("xP").addEventListener("click",()=>{X.i--;save();xmQ()});$("xNx").addEventListener("click",()=>{X.i++;save();xmQ()});
+ $("xEnd").addEventListener("click",()=>{const left=n-done;if(left&&!$("xEnd").dataset.ok){$("xEnd").dataset.ok=1;$("xEnd").textContent=`Te faltan ${left}. Toca otra vez para terminar`;return}xmEnd()});
+ $("xmB").querySelector(".grid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;X.i=+b.dataset.j;save();xmQ()});
+ xmTick();
+}
+function xmTick(){clearInterval(XT);const X=S.exam;if(!X||!X.end)return;XT=setInterval(()=>{const t=$("xmT");const left=X.end-Date.now();if(left<=0){clearInterval(XT);xmEnd();return}if(t){t.textContent=fmt(left);t.classList.toggle("low",left<300000)}},1000)}
+function xmEnd(){
+ clearInterval(XT);const X=S.exam;if(!X)return;S.exam=null;
+ const xs=X.ids.map(id=>byId[id]).filter(Boolean),ok=xs.filter(x=>X.ans[x.id]===x.a).length,p=Math.round(ok*100/xs.length),pass=p>=70;
+ xs.forEach(x=>{if(X.ans[x.id]!=null)S.ans[x.id]=X.ans[x.id]});
+ const by={};xs.forEach(x=>{const b=by[x.cat]||(by[x.cat]={n:0,ok:0});b.n++;if(X.ans[x.id]===x.a)b.ok++});
+ const wrong=xs.filter(x=>X.ans[x.id]!==x.a);
+ $("xmB").innerHTML=`<h2>Resultado del examen</h2><div class="res"><span class="pct" style="color:${pass?"var(--ok)":"var(--bad)"}">${p}%</span><span class="pass" style="background:${pass?"var(--ok)":"var(--bad)"}">${pass?"APROBADO":"REPROBADO"}</span><span><b>${ok} de ${xs.length}</b> correctas<br>Tiempo usado: ${fmt(Date.now()-X.t0)}</span></div>
+ ${Object.entries(by).map(([k,b])=>{const c=CATS.find(z=>z.id===k);const q=Math.round(b.ok*100/b.n);return`<div class="pr"><b>${esc(c.name)}<small>${b.ok} de ${b.n}</small></b><span class="pc" style="color:${pctCol(q)}">${q}%</span><div class="tr"><i style="width:${q}%;background:${c.c}"></i><em></em></div></div>`}).join("")}
+ <div class="row"><button class="big" id="xRev">Repasar mis errores</button><button class="act" id="xNew">Nuevo examen</button></div>
+ ${wrong.length?`<h3 style="margin-top:22px">Preguntas falladas (${wrong.length})</h3>`+wrong.map(x=>`<div class="wr"><p>${esc(x.q)}</p><div class="y">Tu respuesta: ${X.ans[x.id]==null?"sin responder":L[X.ans[x.id]]+") "+esc(x.o[X.ans[x.id]])}</div><div class="c">Correcta: ${L[x.a]}) ${esc(x.o[x.a])} · ${esc(x.ref)}</div></div>`).join(""):""}`;
+ $("xRev").addEventListener("click",()=>{S.fil="bad";S.cat="ALL";S.mode="prac";S.cur=(visible()[0]||{}).id;closeOv("xm");all();scrollTo(0,0)});
+ $("xNew").addEventListener("click",xmSetup);
+ all();$("xm").scrollTop=0;
+}
+$("examB").addEventListener("click",()=>{if(S.exam&&byId[S.exam.ids[0]]){if(S.exam.end&&S.exam.end<Date.now())xmEnd();else xmQ()}else{S.exam=null;xmSetup()}openOv("xm")});
+addEventListener("keydown",e=>{
+ if(e.key==="Escape"){for(const id of ["xm","pg"])if(!$(id).hidden){closeOv(id);return}}
+ if($("xm").hidden||!S.exam||e.target.tagName==="SELECT")return;const k=e.key.toUpperCase();const i=["1","2","3","4"].indexOf(k)>=0?+k-1:"ABCD".indexOf(k);
+ if(k.length===1&&i>=0){const b=$("xmB").querySelector(`.xo [data-i="${i}"]`);if(b)b.click()}else if(e.key==="ArrowRight")$("xNx")?.click();else if(e.key==="ArrowLeft")$("xP")?.click();
 });
 const start=d=>{if(d&&d.ans)Object.assign(S,d);if(S.order)$("mix").textContent="Orden por categoría";all()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
