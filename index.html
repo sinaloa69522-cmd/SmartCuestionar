@@ -162,6 +162,10 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
 .flag[aria-pressed=true]{background:var(--y);color:var(--blk);border-color:var(--y)}
 #enB[aria-pressed=true]{background:var(--blk);color:var(--y);border-color:var(--blk)}
 .it .enl{display:block;font-size:13px;color:var(--mut);font-style:italic}
+#exS h3{margin:14px 0 6px}.steps{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:6px}
+.steps li{counter-increment:p;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;background:var(--bg);border-radius:6px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.steps li::before{content:"Paso " counter(p);font-weight:800;font-size:13px;color:var(--bp);white-space:nowrap}
+.steps li:last-child{background:var(--okb);font-weight:700}
 .en{margin:-6px 0 0;font-size:15px;color:var(--mut);font-style:italic}
 </style>
 </head>
@@ -205,7 +209,7 @@ footer{font-size:13px;color:var(--mut);padding:8px max(16px,3vw);border-top:1px 
   <div class="chip" id="chip"><i></i><span></span></div>
   <h2 id="qt"></h2><div id="qen"></div>
   <div id="opts"></div>
-  <div id="ex" hidden><div id="fig"></div><h3>Explicación</h3><p id="exT"></p><div class="ref" id="exR"></div></div>
+  <div id="ex" hidden><div id="fig"></div><h3>Explicación</h3><p id="exT"></p><div id="exS"></div><div class="ref" id="exR"></div></div>
   <div class="nav">
    <button id="prev">← Anterior</button>
    <button id="next" class="go">Siguiente →</button>
@@ -613,6 +617,49 @@ window.FIG=function(x){
 };
 }
 
+</script>
+<script>
+window.STEPS={
+"CALA-1":["Datos: largo 20 pies, ancho 30 pies, espesor 4 pulg.","Pasa el espesor a pies: 4 ÷ 12 = 0.333 pies.","Volumen en pies cúbicos: 20 × 30 × 0.333 = 200 pies³.","Pasa a yardas cúbicas (1 yd³ = 27 pies³): 200 ÷ 27 = 7.41.","Resultado: 7.4 yd³ (en obra se pide un poco más por desperdicio, por ejemplo 5 a 10 %)."],
+"CALA-2":["Datos: largo 100 pies, ancho 16 pulg, profundidad 8 pulg.","Ancho en pies: 16 ÷ 12 = 1.333 pies.","Profundidad en pies: 8 ÷ 12 = 0.667 pies.","Volumen: 100 × 1.333 × 0.667 = 88.9 pies³.","Yardas cúbicas: 88.9 ÷ 27 = 3.29.","Resultado: 3.3 yd³."],
+"CALA-3":["Datos: diámetro 12 pulg, alto 10 pies.","Radio = diámetro ÷ 2 = 6 pulg = 0.5 pies.","Área del círculo: π × r² = 3.1416 × 0.5 × 0.5 = 0.785 pies².","Volumen: 0.785 × 10 = 7.85 pies³.","Yardas cúbicas: 7.85 ÷ 27 = 0.29.","Resultado: 0.29 yd³."],
+"CALA-4":["Datos: 10 × 10 pies, espesor 6 pulg.","Espesor en pies: 6 ÷ 12 = 0.5 pies.","Volumen: 10 × 10 × 0.5 = 50 pies³.","Yardas cúbicas: 50 ÷ 27 = 1.85.","Resultado: 1.85 yd³."],
+"CALA-5":["Datos: muro de 40 pies de largo y 8 pies de alto.","Área del muro: 40 × 8 = 320 pies².","Un bloque de 8 × 16 pulg cubre 8 × 16 = 128 pulg² = 128 ÷ 144 = 0.889 pies².","Bloques por pie²: 1 ÷ 0.889 = 1.125.","Total: 320 × 1.125 = 360 bloques.","Resultado: 360 bloques (más desperdicio en obra)."],
+"CALM-1":["Fórmula: grueso (pulg) × ancho (pulg) × largo (pies) ÷ 12.","Sustituye: 2 × 10 × 16 = 320.","Divide entre 12: 320 ÷ 12 = 26.67.","Resultado: 26.7 pies tabla."],
+"CALM-2":["Pies tabla de una pieza: 2 × 4 × 8 ÷ 12.","2 × 4 × 8 = 64; 64 ÷ 12 = 5.33 BF.","Multiplica por las 10 piezas: 5.33 × 10 = 53.3.","Resultado: 53.3 pies tabla."],
+"CALM-3":["Pasa el largo a pulgadas: 24 × 12 = 288 pulg.","Divide entre la separación: 288 ÷ 16 = 18 espacios.","Suma 1 para el montante del final: 18 + 1 = 19.","Resultado: 19 montantes."],
+"CALM-4":["La pendiente se da como subida por cada 12 de corrida.","Divide subida entre corrida: 5 ÷ 15 = 0.333.","Multiplica por 12: 0.333 × 12 = 4.","Resultado: 4:12 (sube 4 pulg por cada 12 pulg)."],
+"CALM-5":["Subida total: corrida × pendiente ÷ 12 = 12 × 6 ÷ 12 = 6 pies.","Pitágoras: largo² = corrida² + subida².","12² = 144 y 6² = 36; 144 + 36 = 180.","Raíz cuadrada: √180 = 13.42.","Resultado: 13.4 pies."],
+"CALM-6":["Área de un agua: 40 × 20 = 800 pies².","Dos aguas: 800 × 2 = 1,600 pies².","Un cuadro (square) son 100 pies²: 1,600 ÷ 100 = 16.","Resultado: 16 cuadros."],
+"CALM-7":["Perímetro del cuarto: 12 + 14 + 12 + 14 = 52 pies.","Área de paredes: 52 × 8 = 416 pies².","Una hoja de 4 × 8 cubre 32 pies².","Hojas: 416 ÷ 32 = 13.","Resultado: 13 hojas."],
+"CALM-8":["Área total por pintar: 1,400 × 2 manos = 2,800 pies².","Divide entre la cobertura: 2,800 ÷ 350 = 8.","Resultado: 8 galones."],
+"CALM-9":["Pitágoras: diagonal² = lado1² + lado2².","6² = 36 y 8² = 64; 36 + 64 = 100.","Raíz cuadrada: √100 = 10.","Resultado: 10 pies. Si mide 10, la esquina está a escuadra."],
+"CALM-10":["Multiplica cantidad por precio: 500 × $1.20.","500 × 1.20 = 600.","Resultado: $600."],
+"CALS-1":["Pendiente 1:12 = 12 pulg de largo por cada 1 pulg de subida.","Largo: 24 × 12 = 288 pulg.","Pasa a pies: 288 ÷ 12 = 24 pies.","Resultado: 24 pies (como sube menos de 30 pulg, no necesita descanso intermedio)."],
+"CALS-2":["Divide la altura total entre la contrahuella máxima: 105 ÷ 7.75 = 13.55.","No se permiten contrahuellas más altas que 7¾, así que redondea hacia arriba: 14.","Comprueba: 105 ÷ 14 = 7.5 pulg cada una (menor que 7¾, cumple).","Resultado: 14 contrahuellas."],
+"CALS-3":["Fórmula: área ÷ factor de carga.","15,000 ÷ 150 = 100.","Resultado: 100 ocupantes."],
+"CALS-4":["Fórmula: área ÷ factor de carga.","3,000 ÷ 15 = 200.","Resultado: 200 ocupantes."],
+"CALS-5":["Fórmula: ocupantes × 0.3 pulg.","300 × 0.3 = 90.","Compara con el mínimo de 44 pulg: 90 es mayor, así que manda 90.","Resultado: 90 pulg."],
+"CALS-6":["Fórmula: subida ÷ corrida × 100.","1 ÷ 12 = 0.0833.","0.0833 × 100 = 8.33.","Resultado: 8.33 %."],
+"CALE-1":["Ley de Ohm: I = V ÷ R.","I = 120 ÷ 10 = 12.","Resultado: 12 amperios."],
+"CALE-2":["Fórmula: I = P ÷ V.","I = 1,500 ÷ 120 = 12.5.","Resultado: 12.5 amperios."],
+"CALE-3":["Fórmula: P = V × I.","P = 240 × 30 = 7,200.","Resultado: 7,200 watts (7.2 kW)."],
+"CALE-4":["La carga continua se multiplica por 125 %: 16 × 1.25 = 20 A.","Escoge el breaker estándar igual o mayor: 20 A.","Resultado: breaker de 20 A."],
+"CALE-5":["Pasa el porcentaje a decimal: 3 % = 0.03.","Multiplica: 120 × 0.03 = 3.6.","Resultado: 3.6 voltios."],
+"CALE-6":["Pasa watts a kilowatts: 1,000 ÷ 1,000 = 1 kW.","Multiplica por las horas: 1 × 5 = 5.","Resultado: 5 kWh."],
+"CALP-1":["Fórmula: largo × pendiente.","40 × ¼ = 40 × 0.25 = 10.","Resultado: 10 pulg de caída."],
+"CALP-2":["Regla: 1 pie de agua = 0.433 psi (o 2.31 pies = 1 psi).","100 × 0.433 = 43.3.","Comprueba: 100 ÷ 2.31 = 43.3.","Resultado: 43.3 psi."],
+"CALP-3":["Regla: 1 tonelada = 12,000 BTU/h.","3 × 12,000 = 36,000.","Resultado: 36,000 BTU/h."],
+"CALP-4":["Peso del agua: 40 gal × 8.34 lb = 333.6 lb.","Multiplica por el aumento de temperatura: 333.6 × 60 = 20,016.","Resultado: ≈ 20,000 BTU."],
+"CALP-5":["Volumen del cuarto: 20 × 30 × 10 = 6,000 pies³.","Aire por hora: 6,000 × 6 cambios = 36,000 pies³/h.","Pasa a minutos: 36,000 ÷ 60 = 600.","Resultado: 600 cfm."],
+"CALN-1":["Pasa el markup a decimal: 25 % = 0.25.","Precio = costo × (1 + 0.25) = 10,000 × 1.25.","10,000 × 1.25 = 12,500.","Resultado: $12,500."],
+"CALN-2":["Pasa el margen a decimal: 20 % = 0.20.","Precio = costo ÷ (1 − 0.20) = 10,000 ÷ 0.80.","10,000 ÷ 0.80 = 12,500.","Comprueba: ganancia 2,500 ÷ precio 12,500 = 20 %.","Resultado: $12,500."],
+"CALN-3":["Ganancia bruta: 50,000 − 40,000 = 10,000.","Margen = ganancia ÷ precio = 10,000 ÷ 50,000 = 0.20.","Pasa a porcentaje: 0.20 × 100 = 20 %.","Resultado: 20 %."],
+"CALN-4":["Pasa el porcentaje a decimal: 10 % = 0.10.","80,000 × 0.10 = 8,000.","Resultado: $8,000 retenidos (te pagan $72,000 durante la obra)."],
+"CALN-5":["FICA del patrón: Seguro Social 6.2 % + Medicare 1.45 % = 7.65 %.","Pasa a decimal: 0.0765.","1,000 × 0.0765 = 76.50.","Resultado: $76.50."],
+"CALN-6":["Fórmula: (costo − valor residual) ÷ años.","(50,000 − 0) ÷ 5 = 10,000.","Resultado: $10,000 por año."],
+"CALN-7":["Fórmula: capital × tasa × tiempo.","Pasa la tasa a decimal: 6 % = 0.06.","10,000 × 0.06 × 2 = 1,200.","Resultado: $1,200 de interés."]
+};
 </script>
 <script>
 // Preguntas en inglés (EN)
@@ -2009,6 +2056,7 @@ function show(){
  $("fig").innerHTML=reveal&&window.FIG?window.FIG(x):"";
  $("exT").textContent=(S.mode==="prac"&&a!=null?(a===x.a?"¡Correcto! ":"Incorrecto. La respuesta es "+L[x.a]+". "):"")+x.ex;
  $("exR").textContent="Sección: "+x.ref;
+ const st=window.STEPS&&STEPS[x.id];$("exS").innerHTML=st?`<h3>Solución paso a paso</h3><ol class="steps">${st.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:"";
  $("retry").hidden=!(S.mode==="prac"&&a!=null);
  const i=v.indexOf(x);$("prev").disabled=i<=0;$("next").disabled=i>=v.length-1;
 }
